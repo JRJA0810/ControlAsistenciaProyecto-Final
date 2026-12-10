@@ -18,7 +18,7 @@ public class MateriasJD extends javax.swing.JDialog {
         materiasController = new MateriaController();
         materiasController.llenarTabla(tblMaterias);
         
-        materiaSeleccionada = null;
+        materiaSeleccionada = new Materia();
         jButton1.addActionListener(evt -> editarSeleccionada());
     }
     @SuppressWarnings("unchecked")
@@ -104,7 +104,7 @@ public class MateriasJD extends javax.swing.JDialog {
 
         jLabel3.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(0, 102, 255));
-        jLabel3.setText("Carrera (ID)");
+        jLabel3.setText("Carrera");
 
         jLabel4.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         jLabel4.setForeground(new java.awt.Color(0, 102, 255));
@@ -120,7 +120,15 @@ public class MateriasJD extends javax.swing.JDialog {
             new String [] {
                 "ID", "Nombre", "Carrera", "Clave Materia", "Créditos", "Horas Semana", "Semestre"
             }
-        ));
+        ) {
+            Class[] types = new Class [] {
+                java.lang.Integer.class, java.lang.Object.class, java.lang.Integer.class, java.lang.Object.class, java.lang.Integer.class, java.lang.Integer.class, java.lang.Integer.class
+            };
+
+            public Class getColumnClass(int columnIndex) {
+                return types [columnIndex];
+            }
+        });
         tblMaterias.addMouseListener(new java.awt.event.MouseAdapter() {
             public void mouseClicked(java.awt.event.MouseEvent evt) {
                 tblMateriasMouseClicked(evt);

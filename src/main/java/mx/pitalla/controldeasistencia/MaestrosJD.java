@@ -2,13 +2,12 @@ package mx.pitalla.controldeasistencia;
 
 import javax.swing.JOptionPane;
 import mx.pitalla.controldeasistencia.controllers.MaestroController;
-import mx.pitalla.controldeasistencia.controllers.CarreraController;
 import mx.pitallacontroldeasistencia.entities.Maestro;
 import mx.pitallacontroldeasistencia.entities.Carrera;
 
 public class MaestrosJD extends javax.swing.JDialog {
-    private final MaestroController maestrosController = new MaestroController();
-    private Maestro maestroSeleccionado;
+    MaestroController maestrosController;
+    Maestro maestroSeleccionado;
     
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(MaestrosJD.class.getName());
 
@@ -16,10 +15,13 @@ public class MaestrosJD extends javax.swing.JDialog {
         super(parent, modal);
         initComponents();
         
+        maestrosController = new MaestroController();
         maestrosController.llenarTabla(tblMaestros);
-        maestroSeleccionado = null;
+        
+        maestroSeleccionado = new Maestro();
         jButton1.addActionListener(evt -> editarSeleccionado());
     }
+    
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {

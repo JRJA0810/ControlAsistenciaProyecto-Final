@@ -19,7 +19,7 @@ public class ClasesJD extends javax.swing.JDialog {
         clasesController = new ClaseController();
         clasesController.llenarTabla(tblClases);
         
-        claseSeleccionada = null;
+        claseSeleccionada = new Clase();
         jButton1.addActionListener(evt -> editarSeleccionada());
     }
     @SuppressWarnings("unchecked")

@@ -36,7 +36,7 @@ public class ClaseController {
 
                 datosTabla.addRow(new Object[]{
                     c.getId(),
-                    c.getMateria(),
+                    c.getMateria() == null ? "" : c.getMateria().getNombre(),
                     c.getMaestro() == null ? "" : c.getMaestro().getNombre(),
                     c.getHorario(),
                     c.getNumeroAula(),

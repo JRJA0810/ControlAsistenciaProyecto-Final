@@ -18,7 +18,7 @@ public class ClaseModel {
     private final QueryRunner runner = new QueryRunner();
 
     public List<Clase> listar() {
-        String sql = "SELECT c.id, CONCAT(TIME_FORMAT(c.hora_inicio,'%H:%i'),' - ',TIME_FORMAT(c.hora_fin,'%H:%i')) AS horario, "
+        String sql = "SELECT c.id, c.horario,"
                 + "c.numero_aula, c.dias_semana, c.costo, c.ciclo_escolar, c.modalidad, "
                 + "m.id AS mat_id, m.nombre AS mat_nombre, ma.id AS maestro_id, ma.nombre AS maestro_nombre "
                 + "FROM clases c LEFT JOIN materias m ON c.materia_id = m.id "
@@ -90,12 +90,12 @@ public class ClaseModel {
     }
 
     public boolean insertar(Clase clase) {
-        String sql = "INSERT INTO clases (materia_id, maestro_id, hora_inicio, hora_fin, numero_aula, "
-                + "dias_semana, costo, ciclo_escolar, modalidad) VALUES (?,?,?,?,?,?,?,?,?)";
+        String sql = "INSERT INTO clases (materia_id, maestro_id, horario, numero_aula, "
+                + "dias_semana, costo, ciclo_escolar, modalidad) VALUES (?,?,?,?,?,?,?)";
         try (Connection con = ConexionDB.getConnection()) {
             int filas = runner.update(con, sql,
                     clase.getMateria().getId(), clase.getMaestro().getId(),
-                    clase.getHoraInicio(), clase.getHoraFin(), clase.getNumeroAula(),
+                    clase.getHorario(), clase.getNumeroAula(),
                     clase.getDiasSemana(), clase.getCosto(), clase.getCicloEscolar());
             return filas > 0;
         } catch (SQLException e) {
@@ -112,13 +112,13 @@ public class ClaseModel {
     }
 
     public boolean actualizar(Clase clase) {
-        String sql = "UPDATE clases SET materia_id = ?, maestro_id = ?, hora_inicio = ?, hora_fin = ?, "
+        String sql = "UPDATE clases SET materia_id = ?, maestro_id = ?, horario = ?,"
                 + "numero_aula = ?, dias_semana = ?, costo = ?, ciclo_escolar = ?, modalidad = ? "
                 + "WHERE id = ?";
         try (Connection con = ConexionDB.getConnection()) {
             int filas = runner.update(con, sql,
                     clase.getMateria().getId(), clase.getMaestro().getId(),
-                    clase.getHoraInicio(), clase.getHoraFin(), clase.getNumeroAula(),
+                    clase.getHorario(), clase.getNumeroAula(),
                     clase.getDiasSemana(), clase.getCosto(), clase.getCicloEscolar(),
                     clase.getId());
             return filas > 0;
