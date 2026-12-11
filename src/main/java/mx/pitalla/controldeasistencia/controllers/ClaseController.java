@@ -43,6 +43,7 @@ public class ClaseController {
                     c.getDiasSemana(),
                     c.getCosto(),
                     c.getCicloEscolar(),
+                    c.getModalidad() == null ? "" : c.getModalidad()
                 });
             }
         }

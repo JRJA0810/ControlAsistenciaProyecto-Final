@@ -12,12 +12,13 @@ public class Clase {
     private String diasSemana;
     private double costo;
     private String cicloEscolar;
+    private String modalidad;
     
     public Clase() {
     }
 
     public Clase(int id, Materia materia, Maestro maestro, String horario, String numeroAula, 
-            String diasSemana, double costo, String cicloEscolar) {
+            String diasSemana, double costo, String cicloEscolar, String modalidad) {
         this.id = id;
         this.materia = materia;
         this.maestro = maestro;
@@ -26,6 +27,7 @@ public class Clase {
         this.diasSemana = diasSemana;
         this.costo = costo;
         this.cicloEscolar = cicloEscolar;
+        this.modalidad = modalidad;
     }
 
     public int getId() {
@@ -92,7 +94,13 @@ public class Clase {
         this.cicloEscolar = cicloEscolar;
     }
 
-   
+    public String getModalidad() {
+        return modalidad;
+    }
+
+    public void setModalidad(String modalidad) {
+        this.modalidad = modalidad;
+    }
 
     public boolean ocurreEn(DayOfWeek dayOfWeek) {
         if (diasSemana == null || diasSemana.isBlank() || dayOfWeek == null) return false;
@@ -129,10 +137,12 @@ public class Clase {
         }
         return "Clase #" + id;
     }
-
+    
     @Override
     public String toString() {
-        return id + " - " + getNombre();
-    }
+    String mat = (materia != null && materia.getNombre() != null) ? materia.getNombre() : "Clase #" + id;
+    return mat + (horario != null && !horario.isEmpty() ? " (" + horario + ")" : "");
+}
+
      
 }

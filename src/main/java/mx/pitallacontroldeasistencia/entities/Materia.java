@@ -82,7 +82,8 @@ public class Materia {
     @Override
     public String toString() {
         return nombre != null ? nombre : "";
-    }
+}
+
      
 }
 

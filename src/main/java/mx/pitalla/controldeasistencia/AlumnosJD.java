@@ -1,7 +1,9 @@
 package mx.pitalla.controldeasistencia;
 
+import java.util.List;
 import javax.swing.JOptionPane;
 import mx.pitalla.controldeasistencia.controllers.AlumnoController;
+import mx.pitalla.controldeasistencia.models.CarreraModel;
 import mx.pitallacontroldeasistencia.entities.Alumno;
 import mx.pitallacontroldeasistencia.entities.Carrera;
 
@@ -14,12 +16,32 @@ public class AlumnosJD extends javax.swing.JDialog {
     public AlumnosJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        
+        cargarCarreras();
         alumnosController = new AlumnoController();
         alumnosController.llenarTabla(tblAlumnos);
         
-        alumnoSeleccionado = new Alumno();
+        alumnoSeleccionado = null;
         jButton1.addActionListener(evt -> editarSeleccionado());
+    }
+        private void cargarCarreras() {
+            cmbCarrera.removeAllItems();
+            List<Carrera> carreras = new CarreraModel().listar();
+            if (carreras != null) {
+                for (Carrera c : carreras) {
+                    cmbCarrera.addItem(c);
+                }
+            }
+        }
+        
+        private void seleccionarCarreraPorId(int id) {
+            for (int i = 0; i < cmbCarrera.getItemCount(); i++) {
+                Carrera c = cmbCarrera.getItemAt(i);
+                if (c != null && c.getId() == id) {
+                    cmbCarrera.setSelectedIndex(i);
+                    return;
+                }
+            }
+             
         tblAlumnos.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent evt) {
                 int row = tblAlumnos.getSelectedRow();
@@ -41,7 +63,6 @@ public class AlumnosJD extends javax.swing.JDialog {
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        tfCarrera = new javax.swing.JTextField();
         tfItsonID = new javax.swing.JTextField();
         tfFechaNacimiento = new javax.swing.JTextField();
         jLabel5 = new javax.swing.JLabel();
@@ -56,13 +77,14 @@ public class AlumnosJD extends javax.swing.JDialog {
         jLabel10 = new javax.swing.JLabel();
         tfAdeudo = new javax.swing.JTextField();
         jLabel11 = new javax.swing.JLabel();
-        jLabel13 = new javax.swing.JLabel();
         jScrollPane2 = new javax.swing.JScrollPane();
         tblAlumnos = new javax.swing.JTable();
         jPanel4 = new javax.swing.JPanel();
         jPanel5 = new javax.swing.JPanel();
-        tfPassword = new javax.swing.JTextField();
         cmbBecado = new javax.swing.JComboBox<>();
+        cmbCarrera = new javax.swing.JComboBox<>();
+        jLabel12 = new javax.swing.JLabel();
+        jpPassword = new javax.swing.JPasswordField();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
         setBackground(new java.awt.Color(255, 255, 255));
@@ -152,13 +174,11 @@ public class AlumnosJD extends javax.swing.JDialog {
         jLabel10.setForeground(new java.awt.Color(0, 102, 255));
         jLabel10.setText("Adeudo");
 
+        tfAdeudo.addActionListener(this::tfAdeudoActionPerformed);
+
         jLabel11.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         jLabel11.setForeground(new java.awt.Color(0, 102, 255));
-        jLabel11.setText("Becado");
-
-        jLabel13.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
-        jLabel13.setForeground(new java.awt.Color(0, 102, 255));
-        jLabel13.setText("Password");
+        jLabel11.setText("Password");
 
         tblAlumnos.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
@@ -168,7 +188,7 @@ public class AlumnosJD extends javax.swing.JDialog {
                 {null, null, null, null, null, null, null, null, null, null, null}
             },
             new String [] {
-                "ID", "Carrera", "ITSON ID", "Nombre", "Teléfono", "Correo", "Semestre", "Adeudo", "Becado", "Created at", "Passwordl"
+                "ID", "Carrera", "ITSON ID", "Nombre", "Teléfono", "Correo", "Semestre", "Adeudo", "Becado", "Created at", "Password"
             }
         ) {
             Class[] types = new Class [] {
@@ -189,7 +209,7 @@ public class AlumnosJD extends javax.swing.JDialog {
         );
         jPanel4Layout.setVerticalGroup(
             jPanel4Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-            .addGap(0, 0, Short.MAX_VALUE)
+            .addGap(0, 12, Short.MAX_VALUE)
         );
 
         javax.swing.GroupLayout jPanel5Layout = new javax.swing.GroupLayout(jPanel5);
@@ -205,6 +225,10 @@ public class AlumnosJD extends javax.swing.JDialog {
 
         cmbBecado.setModel(new javax.swing.DefaultComboBoxModel<>(new String[] { "Si", "No" }));
 
+        jLabel12.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
+        jLabel12.setForeground(new java.awt.Color(0, 102, 255));
+        jLabel12.setText("Becado");
+
         javax.swing.GroupLayout jPanel3Layout = new javax.swing.GroupLayout(jPanel3);
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
@@ -219,19 +243,16 @@ public class AlumnosJD extends javax.swing.JDialog {
                 .addContainerGap())
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(23, 23, 23)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                        .addComponent(tfNombre, javax.swing.GroupLayout.Alignment.LEADING)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel5)
-                            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                .addComponent(jLabel4)
-                                .addComponent(jLabel3)
-                                .addComponent(jLabel2)
-                                .addComponent(tfCarrera, javax.swing.GroupLayout.DEFAULT_SIZE, 167, Short.MAX_VALUE)
-                                .addComponent(tfItsonID))))
-                    .addComponent(tfFechaNacimiento, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(197, 197, 197)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(tfNombre)
+                    .addComponent(jLabel5)
+                    .addComponent(jLabel4)
+                    .addComponent(jLabel3)
+                    .addComponent(jLabel2)
+                    .addComponent(tfItsonID, javax.swing.GroupLayout.DEFAULT_SIZE, 167, Short.MAX_VALUE)
+                    .addComponent(tfFechaNacimiento, javax.swing.GroupLayout.DEFAULT_SIZE, 167, Short.MAX_VALUE)
+                    .addComponent(cmbCarrera, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                .addGap(174, 174, 174)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel6)
                     .addGroup(jPanel3Layout.createSequentialGroup()
@@ -244,12 +265,12 @@ public class AlumnosJD extends javax.swing.JDialog {
                             .addComponent(jLabel10)
                             .addComponent(tfAdeudo, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE))
                         .addGap(127, 127, 127)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(tfPassword, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel13)
-                            .addComponent(cmbBecado, javax.swing.GroupLayout.PREFERRED_SIZE, 166, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(jLabel11))))
-                .addGap(0, 0, Short.MAX_VALUE))
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                            .addComponent(cmbBecado, 0, 166, Short.MAX_VALUE)
+                            .addComponent(jLabel11)
+                            .addComponent(jLabel12)
+                            .addComponent(jpPassword))))
+                .addGap(0, 217, Short.MAX_VALUE))
             .addGroup(jPanel3Layout.createSequentialGroup()
                 .addGap(412, 412, 412)
                 .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -264,11 +285,15 @@ public class AlumnosJD extends javax.swing.JDialog {
                     .addComponent(jLabel6, javax.swing.GroupLayout.Alignment.TRAILING))
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(5, 5, 5)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
-                            .addComponent(tfCarrera, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                            .addComponent(tfTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addGap(5, 5, 5)
+                                .addComponent(tfTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addGap(7, 7, 7))
+                            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                                .addComponent(cmbCarrera, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)))
                         .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                             .addComponent(jLabel3)
                             .addComponent(jLabel8))
@@ -277,34 +302,39 @@ public class AlumnosJD extends javax.swing.JDialog {
                             .addComponent(tfCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                             .addComponent(tfItsonID, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(16, 16, 16)
-                        .addComponent(jLabel11)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(cmbBecado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addGap(39, 39, 39)
+                        .addComponent(cmbBecado, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGap(18, 18, 18)
+                        .addComponent(jLabel12)))
                 .addGap(12, 12, 12)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                         .addComponent(jLabel9)
-                        .addComponent(jLabel13))
+                        .addComponent(jLabel11))
                     .addComponent(jLabel4))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(tfSemestre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(tfNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(tfPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel5)
-                    .addComponent(jLabel10))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(tfFechaNacimiento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(tfAdeudo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                .addGap(18, 18, 18)
-                .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(30, 30, 30)
-                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 236, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(365, 365, 365)
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addComponent(jpPassword)
+                        .addGap(97, 97, 97)
+                        .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(30, 30, 30))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(tfSemestre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(tfNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addGap(18, 18, 18)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(jLabel5)
+                            .addComponent(jLabel10))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(tfFechaNacimiento, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                            .addComponent(tfAdeudo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
+                .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 203, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(487, 487, 487)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jPanel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(jPanel5, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)))
@@ -332,9 +362,9 @@ public class AlumnosJD extends javax.swing.JDialog {
                     .addComponent(jLabel1)
                     .addComponent(jButton1)
                     .addComponent(btnEliminar))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                .addGap(27, 27, 27)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(60, 60, 60))
+                .addGap(39, 39, 39))
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -356,17 +386,50 @@ public class AlumnosJD extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        Carrera carrera = (Carrera) cmbCarrera.getSelectedItem();
+        String password = new String(jpPassword.getPassword()).trim();
+        
+        if (password.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingresa una contraseña.");
+            jpPassword.requestFocus();
+            return;
+        }
+
+        if (carrera == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona una carrera.");
+            return;
+        }
+        
         try {
-            Carrera carrera = new Carrera(); carrera.setId(Integer.parseInt(tfCarrera.getText().trim()));
             boolean becado = "Si".equalsIgnoreCase(String.valueOf(cmbBecado.getSelectedItem()));
-            Alumno alumno = new Alumno(alumnoSeleccionado == null ? 0 : alumnoSeleccionado.getId(), carrera,
-                    tfItsonID.getText().trim(), tfNombre.getText().trim(), tfFechaNacimiento.getText().trim(),
-                    tfTelefono.getText().trim(), tfCorreo.getText().trim(), Integer.parseInt(tfSemestre.getText().trim()),
-                    Double.parseDouble(tfAdeudo.getText().trim()), becado, null, tfPassword.getText());
-            boolean ok = alumnoSeleccionado == null ? alumnosController.insertar(alumno) : alumnosController.actualizar(alumno);
-            JOptionPane.showMessageDialog(this, ok ? "Alumno guardado correctamente." : "No se pudo guardar el alumno.");
-            if (ok) { alumnosController.llenarTabla(tblAlumnos); limpiarAlumno(); }
-        } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Verifica el ID de carrera, fecha y campos numéricos: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
+            Alumno alumno = new Alumno(
+                    alumnoSeleccionado == null ? 0 : alumnoSeleccionado.getId(),
+                    carrera,
+                    tfItsonID.getText().trim(),
+                    tfNombre.getText().trim(),
+                    tfFechaNacimiento.getText().trim(),
+                    tfTelefono.getText().trim(),
+                    tfCorreo.getText().trim(),
+                    Integer.parseInt(tfSemestre.getText().trim()),
+                    Double.parseDouble(tfAdeudo.getText().trim()),
+                    becado,
+                    null,
+                    password
+            );
+            boolean ok = alumnoSeleccionado == null
+                    ? alumnosController.insertar(alumno)
+                    : alumnosController.actualizar(alumno);
+            JOptionPane.showMessageDialog(this, ok ? "Alumno guardado correctamente." : 
+                    "No se pudo guardar el alumno.");
+            if (ok) {
+                alumnosController.llenarTabla(tblAlumnos);
+                limpiarAlumno();
+            }
+        } catch (Exception ex) {
+            JOptionPane.showMessageDialog(this, "Verifica carrera, fecha y campos numéricos: " + 
+                    ex.getMessage(),
+                    "Error", JOptionPane.ERROR_MESSAGE);
+    }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
@@ -377,16 +440,24 @@ public class AlumnosJD extends javax.swing.JDialog {
         }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
+    private void tfAdeudoActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_tfAdeudoActionPerformed
+        // TODO add your handling code here:
+    }//GEN-LAST:event_tfAdeudoActionPerformed
 
     private void editarSeleccionado() {
         if (alumnoSeleccionado == null) { JOptionPane.showMessageDialog(this, "Selecciona un alumno."); return; }
-        tfCarrera.setText(String.valueOf(alumnoSeleccionado.getCarrera().getId())); tfItsonID.setText(alumnoSeleccionado.getItson_id());
+        tfItsonID.setText(alumnoSeleccionado.getItson_id());
         tfNombre.setText(alumnoSeleccionado.getNombre()); tfFechaNacimiento.setText(alumnoSeleccionado.getFecha_nacimiento());
         tfTelefono.setText(alumnoSeleccionado.getTelefono()); tfCorreo.setText(alumnoSeleccionado.getCorreo());
         tfSemestre.setText(String.valueOf(alumnoSeleccionado.getSemestre())); tfAdeudo.setText(String.valueOf(alumnoSeleccionado.getAdeudo()));
-        cmbBecado.setSelectedItem(alumnoSeleccionado.isBecado() ? "Si" : "No"); tfPassword.setText("");
+        cmbBecado.setSelectedItem(alumnoSeleccionado.isBecado() ? "Si" : "No"); jpPassword.getPassword();
     }
-    private void limpiarAlumno() { alumnoSeleccionado = null; tfCarrera.setText(""); tfItsonID.setText(""); tfNombre.setText(""); tfFechaNacimiento.setText(""); tfTelefono.setText(""); tfCorreo.setText(""); tfSemestre.setText(""); tfAdeudo.setText(""); tfPassword.setText(""); cmbBecado.setSelectedItem("No"); }
+    
+    private void limpiarAlumno() { 
+        alumnoSeleccionado = null; tfItsonID.setText(""); 
+        tfNombre.setText(""); tfFechaNacimiento.setText(""); tfTelefono.setText(""); 
+        tfCorreo.setText(""); tfSemestre.setText(""); tfAdeudo.setText(""); 
+        cmbBecado.setSelectedItem("No"); jpPassword.setText(""); }
 
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(new Runnable() {
@@ -408,11 +479,12 @@ public class AlumnosJD extends javax.swing.JDialog {
     private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnGuardar;
     private javax.swing.JComboBox<String> cmbBecado;
+    private javax.swing.JComboBox<Carrera> cmbCarrera;
     private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel10;
     private javax.swing.JLabel jLabel11;
-    private javax.swing.JLabel jLabel13;
+    private javax.swing.JLabel jLabel12;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
@@ -427,14 +499,13 @@ public class AlumnosJD extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel4;
     private javax.swing.JPanel jPanel5;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JPasswordField jpPassword;
     private javax.swing.JTable tblAlumnos;
     private javax.swing.JTextField tfAdeudo;
-    private javax.swing.JTextField tfCarrera;
     private javax.swing.JTextField tfCorreo;
     private javax.swing.JTextField tfFechaNacimiento;
     private javax.swing.JTextField tfItsonID;
     private javax.swing.JTextField tfNombre;
-    private javax.swing.JTextField tfPassword;
     private javax.swing.JTextField tfSemestre;
     private javax.swing.JTextField tfTelefono;
     // End of variables declaration//GEN-END:variables

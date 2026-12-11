@@ -1,7 +1,9 @@
 package mx.pitalla.controldeasistencia;
 
+import java.util.List;
 import javax.swing.JOptionPane;
 import mx.pitalla.controldeasistencia.controllers.MaestroController;
+import mx.pitalla.controldeasistencia.models.CarreraModel;
 import mx.pitallacontroldeasistencia.entities.Maestro;
 import mx.pitallacontroldeasistencia.entities.Carrera;
 
@@ -14,12 +16,23 @@ public class MaestrosJD extends javax.swing.JDialog {
     public MaestrosJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        cargarCarreras();
         
         maestrosController = new MaestroController();
         maestrosController.llenarTabla(tblMaestros);
         
-        maestroSeleccionado = new Maestro();
+        maestroSeleccionado = null;
         jButton1.addActionListener(evt -> editarSeleccionado());
+    }
+    
+    private void cargarCarreras() {
+        cmbCarrera.removeAllItems();
+        List<Carrera> carreras = new CarreraModel().listar();
+        if (carreras != null) {
+            for (Carrera c : carreras) {
+                cmbCarrera.addItem(c);
+            }
+        }
     }
     
     @SuppressWarnings("unchecked")
@@ -36,19 +49,19 @@ public class MaestrosJD extends javax.swing.JDialog {
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        tfNombre = new javax.swing.JTextField();
-        tfCampus = new javax.swing.JTextField();
-        tfTelefono = new javax.swing.JTextField();
+        tfItsonID = new javax.swing.JTextField();
+        tfCorreo = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblMaestros = new javax.swing.JTable();
         jLabel5 = new javax.swing.JLabel();
         jLabel6 = new javax.swing.JLabel();
         jLabel8 = new javax.swing.JLabel();
-        tfTelefono1 = new javax.swing.JTextField();
-        tfTelefono2 = new javax.swing.JTextField();
-        tfTelefono4 = new javax.swing.JTextField();
+        tfNombre = new javax.swing.JTextField();
+        tfTelefono = new javax.swing.JTextField();
+        tfRFC = new javax.swing.JTextField();
+        cmbCarrera = new javax.swing.JComboBox<>();
         jLabel9 = new javax.swing.JLabel();
-        tfTelefono5 = new javax.swing.JTextField();
+        jpPassword = new javax.swing.JPasswordField();
         btnGuardar = new javax.swing.JButton();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
@@ -103,7 +116,7 @@ public class MaestrosJD extends javax.swing.JDialog {
         jLabel2.setBackground(new java.awt.Color(0, 102, 255));
         jLabel2.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         jLabel2.setForeground(new java.awt.Color(0, 102, 255));
-        jLabel2.setText("Carrera (ID)");
+        jLabel2.setText("Carrera");
 
         jLabel3.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         jLabel3.setForeground(new java.awt.Color(0, 102, 255));
@@ -155,26 +168,28 @@ public class MaestrosJD extends javax.swing.JDialog {
                 .addGap(23, 23, 23)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addComponent(jLabel9)
-                            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                .addComponent(tfTelefono1, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 167, Short.MAX_VALUE)
+                        .addComponent(jLabel9)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(jpPassword, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(tfNombre, javax.swing.GroupLayout.Alignment.LEADING, javax.swing.GroupLayout.DEFAULT_SIZE, 167, Short.MAX_VALUE)
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addGap(0, 0, Short.MAX_VALUE)
                                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel5)
                                     .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                                         .addComponent(jLabel4)
                                         .addComponent(jLabel3)
                                         .addComponent(jLabel2)
-                                        .addComponent(tfNombre)
-                                        .addComponent(tfCampus)
-                                        .addComponent(tfTelefono, javax.swing.GroupLayout.DEFAULT_SIZE, 167, Short.MAX_VALUE))
+                                        .addComponent(tfItsonID)
+                                        .addComponent(tfCorreo, javax.swing.GroupLayout.DEFAULT_SIZE, 167, Short.MAX_VALUE))
                                     .addComponent(jLabel6)
-                                    .addComponent(jLabel8))
-                                .addComponent(tfTelefono2)
-                                .addComponent(tfTelefono4)))
-                        .addGap(0, 0, Short.MAX_VALUE))
-                    .addComponent(tfTelefono5))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                                    .addComponent(jLabel8)))
+                            .addComponent(tfTelefono)
+                            .addComponent(tfRFC)
+                            .addComponent(cmbCarrera, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                        .addGap(14, 14, 14)))
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 597, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
@@ -186,33 +201,33 @@ public class MaestrosJD extends javax.swing.JDialog {
                 .addGap(5, 5, 5)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(tfNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cmbCarrera, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(tfCampus, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(tfItsonID, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jLabel4)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(tfTelefono1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(12, 12, 12)
+                        .addComponent(tfNombre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(15, 15, 15)
                         .addComponent(jLabel5)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(tfTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(tfCorreo, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jLabel6)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(tfTelefono2, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(tfTelefono, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addGap(5, 5, 5)
                         .addComponent(jLabel8)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(tfTelefono4, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                        .addComponent(tfRFC, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(jLabel9)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(tfTelefono5, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(jpPassword, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
                     .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
-                .addContainerGap(99, Short.MAX_VALUE))
+                .addContainerGap(105, Short.MAX_VALUE))
         );
 
         javax.swing.GroupLayout jPanel2Layout = new javax.swing.GroupLayout(jPanel2);
@@ -254,7 +269,7 @@ public class MaestrosJD extends javax.swing.JDialog {
             .addComponent(jPanel1, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addComponent(jPanel2, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(layout.createSequentialGroup()
-                .addGap(32, 32, 32)
+                .addGap(39, 39, 39)
                 .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
         );
@@ -265,23 +280,56 @@ public class MaestrosJD extends javax.swing.JDialog {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel2, javax.swing.GroupLayout.PREFERRED_SIZE, 443, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 39, Short.MAX_VALUE))
+                .addComponent(btnGuardar)
+                .addGap(0, 36, Short.MAX_VALUE))
         );
 
         pack();
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        Carrera carrera = (Carrera) cmbCarrera.getSelectedItem();
+        if (carrera == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona una carrera.");
+            return;
+        }
+
+        String password = new String(jpPassword.getPassword()).trim();
+        if (maestroSeleccionado == null && password.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingresa una contraseña.");
+            jpPassword.requestFocus();
+            return;
+        }
+
+        Maestro maestro = new Maestro();
+        if (maestroSeleccionado != null) {
+            maestro.setId(maestroSeleccionado.getId());
+        }
+        maestro.setCarrera(carrera);
+        maestro.setItson_id(tfItsonID.getText().trim());
+        maestro.setNombre(tfNombre.getText().trim());
+        maestro.setCorreo(tfCorreo.getText().trim());
+        maestro.setTelefono(tfTelefono.getText().trim());
+        maestro.setRfc(tfRFC.getText().trim());
+        maestro.setPassword(password);
+        
+        if (password.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Ingresa una contraseña.");
+            jpPassword.requestFocus();
+            return;
+        }
+
         try {
-            Carrera carrera = new Carrera(); carrera.setId(Integer.parseInt(tfNombre.getText().trim()));
             Maestro m = new Maestro(maestroSeleccionado == null ? 0 : maestroSeleccionado.getId(), carrera,
-                    tfCampus.getText().trim(), tfTelefono.getText().trim(), tfTelefono1.getText().trim(),
-                    tfTelefono2.getText().trim(), tfTelefono4.getText().trim(), tfTelefono5.getText());
+                    tfItsonID.getText().trim(), tfNombre.getText().trim(), tfCorreo.getText().trim(),
+                    tfTelefono.getText().trim(), tfRFC.getText().trim(), jpPassword.getText().trim());
             boolean ok = maestroSeleccionado == null ? maestrosController.insertar(m) : maestrosController.actualizar(m);
-            JOptionPane.showMessageDialog(this, ok ? "Maestro guardado correctamente." : "No se pudo guardar el maestro.");
+            JOptionPane.showMessageDialog
+        (this, ok ? "Maestro guardado correctamente." : "No se pudo guardar el maestro.");
             if (ok) { maestrosController.llenarTabla(tblMaestros); limpiarMaestro(); }
-        } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Verifica Carrera (ID) y los demás campos: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
+        } catch (Exception ex) { JOptionPane.showMessageDialog
+        (this, "Verifica Carrera (ID) y los demás campos: " + 
+                ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void tblMaestrosMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblMaestrosMouseClicked
@@ -293,21 +341,48 @@ public class MaestrosJD extends javax.swing.JDialog {
     }//GEN-LAST:event_tblMaestrosMouseClicked
 
     private void btnEliminarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnEliminarActionPerformed
-        if (maestroSeleccionado == null) { JOptionPane.showMessageDialog(this, "Selecciona un maestro."); return; }
-        if (JOptionPane.showConfirmDialog(this, "¿Eliminar el maestro seleccionado?", "Confirmar", JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
-            if (maestrosController.eliminar(maestroSeleccionado.getId())) { maestrosController.llenarTabla(tblMaestros); limpiarMaestro(); }
-            else JOptionPane.showMessageDialog(this, "No se pudo eliminar. Puede estar asignado a clases.");
+        if (maestroSeleccionado == null) { JOptionPane.showMessageDialog
+        (this, "Selecciona un maestro."); 
+        return; 
+        }
+        if (JOptionPane.showConfirmDialog
+        (this, "¿Eliminar el maestro seleccionado?", "Confirmar", 
+                JOptionPane.YES_NO_OPTION) == JOptionPane.YES_OPTION) {
+            if (maestrosController.eliminar(maestroSeleccionado.getId())) 
+            { maestrosController.llenarTabla(tblMaestros); limpiarMaestro(); }
+            else JOptionPane.showMessageDialog
+        (this, "No se pudo eliminar. Puede estar asignado a clases.");
         }
     }//GEN-LAST:event_btnEliminarActionPerformed
 
 
     private void editarSeleccionado() {
-        if (maestroSeleccionado == null) { JOptionPane.showMessageDialog(this, "Selecciona un maestro."); return; }
-        tfNombre.setText(String.valueOf(maestroSeleccionado.getCarrera().getId())); tfCampus.setText(maestroSeleccionado.getItson_id());
-        tfTelefono.setText(maestroSeleccionado.getNombre()); tfTelefono1.setText(maestroSeleccionado.getCorreo());
-        tfTelefono2.setText(maestroSeleccionado.getTelefono()); tfTelefono4.setText(maestroSeleccionado.getRfc()); tfTelefono5.setText("");
+        if (maestroSeleccionado == null) { 
+            JOptionPane.showMessageDialog(this, "Selecciona un maestro."); 
+            return; 
+        }
+        if (maestroSeleccionado.getCarrera() != null) {
+            seleccionarCarreraPorId(maestroSeleccionado.getCarrera().getId());
+        } 
+        tfItsonID.setText(maestroSeleccionado.getItson_id());tfNombre.setText(maestroSeleccionado.getNombre());
+        tfCorreo.setText(maestroSeleccionado.getCorreo());tfTelefono.setText(maestroSeleccionado.getTelefono());
+        tfRFC.setText(maestroSeleccionado.getRfc()); jpPassword.getPassword();
     }
-    private void limpiarMaestro() { maestroSeleccionado = null; tfNombre.setText(""); tfCampus.setText(""); tfTelefono.setText(""); tfTelefono1.setText(""); tfTelefono2.setText(""); tfTelefono4.setText(""); tfTelefono5.setText(""); }
+    
+    private void seleccionarCarreraPorId(int id) {
+        for (int i = 0; i < cmbCarrera.getItemCount(); i++) {
+            Carrera c = cmbCarrera.getItemAt(i);
+            if (c != null && c.getId() == id) {
+                cmbCarrera.setSelectedIndex(i);
+            return;
+        }
+    }
+    }
+    
+    private void limpiarMaestro() { 
+        tfItsonID.setText(""); tfCorreo.setText(""); tfNombre.setText(""); tfTelefono.setText(""); 
+        tfRFC.setText(""); 
+    }
 
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(new Runnable() {
@@ -328,6 +403,7 @@ public class MaestrosJD extends javax.swing.JDialog {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnGuardar;
+    private javax.swing.JComboBox<Carrera> cmbCarrera;
     private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
@@ -342,13 +418,12 @@ public class MaestrosJD extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JPasswordField jpPassword;
     private javax.swing.JTable tblMaestros;
-    private javax.swing.JTextField tfCampus;
+    private javax.swing.JTextField tfCorreo;
+    private javax.swing.JTextField tfItsonID;
     private javax.swing.JTextField tfNombre;
+    private javax.swing.JTextField tfRFC;
     private javax.swing.JTextField tfTelefono;
-    private javax.swing.JTextField tfTelefono1;
-    private javax.swing.JTextField tfTelefono2;
-    private javax.swing.JTextField tfTelefono4;
-    private javax.swing.JTextField tfTelefono5;
     // End of variables declaration//GEN-END:variables
 }

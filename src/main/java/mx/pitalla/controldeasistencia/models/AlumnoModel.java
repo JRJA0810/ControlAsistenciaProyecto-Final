@@ -38,7 +38,7 @@ public class AlumnoModel {
             int filas = runner.update(con, sql,
                     alumno.getCarrera().getId(), alumno.getItson_id(), alumno.getNombre(),
                     vacioANull(alumno.getFecha_nacimiento()), alumno.getTelefono(), alumno.getCorreo(),
-                    alumno.getSemestre(), alumno.getAdeudo(), alumno.isBecado(), alumno.getPassword());
+                    alumno.getSemestre(), alumno.getAdeudo(), alumno.isBecado());
             return filas > 0;
         } catch (SQLException e) {
             System.err.println("Error al insertar alumno: " + e.getMessage());
@@ -82,10 +82,6 @@ public class AlumnoModel {
                     alumno.getCarrera().getId(), alumno.getItson_id(), alumno.getNombre(),
                     vacioANull(alumno.getFecha_nacimiento()), alumno.getTelefono(), alumno.getCorreo(),
                     alumno.getSemestre(), alumno.getAdeudo(), alumno.isBecado(), alumno.getId());
-            if (alumno.getPassword() != null && !alumno.getPassword().isEmpty()) {
-                runner.update(con, "UPDATE alumnos SET password = SHA2(?,256) WHERE id = ?",
-                        alumno.getPassword(), alumno.getId());
-            }
             return filas > 0;
         } catch (SQLException e) {
             System.err.println("Error al actualizar alumno: " + e.getMessage());
@@ -94,15 +90,39 @@ public class AlumnoModel {
     }
 
     public boolean eliminar(int id) {
-        String sql = "DELETE FROM alumnos WHERE id = ?";
-        try (Connection con = ConexionDB.getConnection()) {
-            int filas = runner.update(con, sql, id);
-            return filas > 0;
-        } catch (SQLException e) {
-            System.err.println("Error al eliminar alumno: " + e.getMessage());
-            return false;
+    Connection con = null;
+    try {
+        con = ConexionDB.getConnection();
+        con.setAutoCommit(false);
+
+        runner.update(con, "DELETE FROM calificaciones WHERE alumno_id = ?", id);
+        runner.update(con, "DELETE FROM alumnos_clases WHERE alumno_id = ?", id);
+        int filas = runner.update(con, "DELETE FROM alumnos WHERE id = ?", id);
+
+        con.commit();
+        return filas > 0;
+    } catch (SQLException e) {
+        if (con != null) {
+            try {
+                con.rollback();
+            } catch (SQLException ex) {
+                System.err.println("Error al revertir eliminación: " + ex.getMessage());
+            }
+        }
+        System.err.println("Error al eliminar alumno: " + e.getMessage());
+        return false;
+    } finally {
+        if (con != null) {
+            try {
+                con.setAutoCommit(true);
+                con.close();
+            } catch (SQLException ex) {
+                System.err.println("Error al cerrar conexión: " + ex.getMessage());
+            }
         }
     }
+}
+
 
     private static String vacioANull(String s) {
         return (s == null || s.trim().isEmpty()) ? null : s.trim();

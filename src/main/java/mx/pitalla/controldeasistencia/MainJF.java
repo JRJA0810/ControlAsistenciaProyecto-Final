@@ -5,17 +5,20 @@ import static javax.swing.JOptionPane.YES_NO_OPTION;
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.time.format.DateTimeFormatter;
-import javax.swing.Timer;
+import java.util.List;
 import mx.pitalla.controldeasistencia.controllers.AsistenciaController;
 import mx.pitalla.controldeasistencia.controllers.Sesion;
 import mx.pitallacontroldeasistencia.entities.Clase;
 import javax.swing.table.DefaultTableModel;
+import mx.pitalla.controldeasistencia.models.ClaseModel;
+import mx.pitallacontroldeasistencia.entities.Alumno;
 
 
 public class MainJF extends javax.swing.JFrame {
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
     private static final DateTimeFormatter HORA = DateTimeFormatter.ofPattern("HH:mm:ss");
     
+    private Alumno alumno;
     private final AsistenciaController asistencia = new AsistenciaController();
     private DefaultTableModel modelo;
     
@@ -25,9 +28,10 @@ public class MainJF extends javax.swing.JFrame {
     
 public MainJF() {
     initComponents();
+    cargarClasesAlumno();
 
     // Inicializar el modelo de la tabla
-    modelo = (DefaultTableModel) tblAsistencia.getModel();
+    modelo = (DefaultTableModel) tblClases.getModel();
 
     // Configurar los menús
     jMenuCarrera.setText("Carreras");
@@ -114,7 +118,7 @@ public MainJF() {
         btnConsultarHistorial = new javax.swing.JButton();
         jLabel4 = new javax.swing.JLabel();
         jScrollPane1 = new javax.swing.JScrollPane();
-        tblAsistencia = new javax.swing.JTable();
+        tblClases = new javax.swing.JTable();
         jLabel6 = new javax.swing.JLabel();
         jMenuBar = new javax.swing.JMenuBar();
         jMenu5 = new javax.swing.JMenu();
@@ -245,7 +249,7 @@ public MainJF() {
         jLabel4.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
         jLabel4.setText("Menú Principal");
 
-        tblAsistencia.setModel(new javax.swing.table.DefaultTableModel(
+        tblClases.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null, null, null},
                 {null, null, null, null, null, null, null},
@@ -264,7 +268,7 @@ public MainJF() {
                 return types [columnIndex];
             }
         });
-        jScrollPane1.setViewportView(tblAsistencia);
+        jScrollPane1.setViewportView(tblClases);
 
         jLabel6.setBackground(new java.awt.Color(0, 51, 255));
         jLabel6.setFont(new java.awt.Font("Arial", 1, 14)); // NOI18N
@@ -504,13 +508,13 @@ public MainJF() {
     }
 
     private Clase claseSeleccionada() {
-        int fila = tblAsistencia.getSelectedRow();
+        int fila = tblClases.getSelectedRow();
         if (fila < 0) {
             JOptionPane.showMessageDialog(this, "Selecciona una clase de la tabla.",
                     "Aviso", JOptionPane.WARNING_MESSAGE);
             return null;
         }
-        int id = (Integer) modelo.getValueAt(tblAsistencia.convertRowIndexToModel(fila), 0);
+        int id = (Integer) modelo.getValueAt(tblClases.convertRowIndexToModel(fila), 0);
         for (Clase c : Sesion.get().getClasesDelDia()) {
             if (c.getId() == id) {
                 return c;
@@ -558,6 +562,49 @@ public MainJF() {
         this();
         this.idUsuario = idUsuario;
         }
+        
+    private void cargarClasesAlumno() {
+    DefaultTableModel modelo = new DefaultTableModel(
+            new Object[]{"N. Clase", "Nombre de Clase", "Fecha", "Hora Inicio", 
+                "Hora Fin", "Aula", "Registrar"}, 0
+    ) {
+        @Override
+        public boolean isCellEditable(int row, int column) {
+            return false;
+        }
+    };
+    Alumno alumnoActual = Sesion.get().getAlumno(); // ajusta al getter real de Sesion
+    if (alumnoActual == null) {
+        return;
+    }
+    
+    String hoy = java.time.LocalDate.now().toString();
+    List<Clase> clases = new ClaseModel().listarPorAlumno(alumnoActual.getId());
+    if (clases != null) {
+        for (Clase c : clases) {
+            String[] horas = partirHorario(c.getHorario());
+            modelo.addRow(new Object[]{
+                c.getId(),
+                c.getMateria() != null ? c.getMateria().getNombre() : "",
+                hoy,
+                horas[0],
+                horas[1],
+                c.getNumeroAula(),
+                "Registrar"
+            });
+        }
+    }
+        tblClases.setModel(modelo);
+}
+
+        private String[] partirHorario(String horario) {
+            if (horario == null || horario.isBlank()) return new String[]{"", ""};
+            String[] partes = horario.split("\\s*[-a]\\s*", 2);
+            String inicio = partes[0].trim();
+            String fin = partes.length > 1 ? partes[1].trim() : "";
+            return new String[]{inicio, fin};
+        }
+
     
     public static void main(String args[]) {
         App.main(args);
@@ -599,6 +646,6 @@ public MainJF() {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JPopupMenu.Separator jSeparator1;
     private javax.swing.JPopupMenu.Separator jSeparator3;
-    private javax.swing.JTable tblAsistencia;
+    private javax.swing.JTable tblClases;
     // End of variables declaration//GEN-END:variables
 }

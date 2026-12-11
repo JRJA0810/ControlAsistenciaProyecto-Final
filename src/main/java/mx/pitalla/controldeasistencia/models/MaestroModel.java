@@ -42,8 +42,7 @@ public class MaestroModel {
         try (Connection con = ConexionDB.getConnection()) {
             int filas = runner.update(con, sql,
                     maestro.getCarrera().getId(), maestro.getItson_id(), maestro.getNombre(),
-                    maestro.getCorreo(), maestro.getTelefono(), maestro.getRfc(), 
-                    maestro.getPassword());
+                    maestro.getCorreo(), maestro.getTelefono(), maestro.getRfc());
             return filas > 0;
         } catch (SQLException e) {
             System.err.println("Error al insertar maestro: " + e.getMessage());
@@ -65,10 +64,6 @@ public class MaestroModel {
             int filas = runner.update(con, sql,
                     maestro.getCarrera().getId(), maestro.getItson_id(), maestro.getNombre(),
                     maestro.getCorreo(), maestro.getTelefono(), maestro.getRfc(), maestro.getId());
-            if (maestro.getPassword() != null && !maestro.getPassword().isEmpty()) {
-                runner.update(con, "UPDATE maestros SET password = SHA2(?,256) WHERE id = ?",
-                        maestro.getPassword(), maestro.getId());
-            }
             return filas > 0;
         } catch (SQLException e) {
             System.err.println("Error al actualizar maestro: " + e.getMessage());
@@ -77,15 +72,41 @@ public class MaestroModel {
     }
 
     public boolean eliminar(int id) {
-        String sql = "DELETE FROM maestros WHERE id = ?";
-        try (Connection con = ConexionDB.getConnection()) {
-            int filas = runner.update(con, sql, id);
-            return filas > 0;
-        } catch (SQLException e) {
-            System.err.println("Error al eliminar maestro: " + e.getMessage());
-            return false;
+    Connection con = null;
+    try {
+        con = ConexionDB.getConnection();
+        con.setAutoCommit(false);
+
+        runner.update(con,
+                "DELETE FROM alumnos_clases WHERE clase_id IN (SELECT id FROM clases WHERE maestro_id = ?)",
+                id);
+        runner.update(con, "DELETE FROM clases WHERE maestro_id = ?", id);
+        int filas = runner.update(con, "DELETE FROM maestros WHERE id = ?", id);
+
+        con.commit();
+        return filas > 0;
+    } catch (SQLException e) {
+        if (con != null) {
+            try {
+                con.rollback();
+            } catch (SQLException ex) {
+                System.err.println("Error al revertir eliminación de maestro: " + ex.getMessage());
+            }
+        }
+        System.err.println("Error al eliminar maestro: " + e.getMessage());
+        return false;
+    } finally {
+        if (con != null) {
+            try {
+                con.setAutoCommit(true);
+                con.close();
+            } catch (SQLException ex) {
+                System.err.println("Error al cerrar conexión: " + ex.getMessage());
+            }
         }
     }
+}
+
 
     private static String vacioANull(String s) {
         return (s == null || s.trim().isEmpty()) ? null : s.trim();

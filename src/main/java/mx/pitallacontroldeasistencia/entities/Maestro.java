@@ -24,15 +24,7 @@ public class Maestro {
         this.rfc = rfc;
         this.password = password;
     }
-
-    public String getPassword() {
-        return password;
-    }
-
-    public void setPassword(String password) {
-        this.password = password;
-    }
-
+    
     public int getId() {
         return id;
     }
@@ -91,9 +83,17 @@ public class Maestro {
 
     @Override
     public String toString() {
-        return "Maestro{" + "id=" + id + ", carrera=" + carrera + ", itson_id=" + itson_id 
-                + ", nombre=" + nombre + ", correo=" + correo + ", telefono=" + telefono 
-                + ", rfc=" + rfc + ", password=" + password + '}';
+        return nombre != null ? nombre : "";
+}
+
+    public String getPassword() {
+        return password;
     }
+
+    public void setPassword(String password) {
+        this.password = password;
+}
+
+
     
 }

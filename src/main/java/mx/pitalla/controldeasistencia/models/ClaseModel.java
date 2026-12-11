@@ -35,6 +35,8 @@ public class ClaseModel {
                 c.setDiasSemana(rs.getString("dias_semana"));
                 c.setCosto(rs.getDouble("costo"));
                 c.setCicloEscolar(rs.getString("ciclo_escolar"));
+                c.setModalidad(rs.getString("modalidad"));
+
 
                 Materia mat = new Materia();
                 mat.setId(rs.getInt("mat_id"));
@@ -53,56 +55,27 @@ public class ClaseModel {
         }
     }
 
-    public List<Clase> listarPorAlumno(int alumnoId) {
-        String sql = "SELECT c.id, CONCAT(TIME_FORMAT(c.hora_inicio,'%H:%i'),' - ',TIME_FORMAT(c.hora_fin,'%H:%i')) AS horario, c.numero_aula, c.dias_semana, c.costo, "
-                + "c.ciclo_escolar, c.modalidad, m.id AS mat_id, m.nombre AS mat_nombre "
-                + "FROM alumnos_clases ac "
-                + "INNER JOIN clases c ON ac.clase_id = c.id "
-                + "LEFT JOIN materias m ON c.materia_id = m.id "
-                + "WHERE ac.alumno_id = ? AND ac.estado = 'activo'";
-        List<Clase> lista = new ArrayList<>();
-        try (Connection con = ConexionDB.getConnection();
-             PreparedStatement ps = con.prepareStatement(sql)) {
-            ps.setInt(1, alumnoId);
-            try (ResultSet rs = ps.executeQuery()) {
-                while (rs.next()) {
-                    Clase c = new Clase();
-                    c.setId(rs.getInt("id"));
-                    c.setHorario(rs.getString("horario"));
-                    c.setNumeroAula(rs.getString("numero_aula"));
-                    c.setDiasSemana(rs.getString("dias_semana"));
-                    c.setCosto(rs.getDouble("costo"));
-                    c.setCicloEscolar(rs.getString("ciclo_escolar"));
-
-                    Materia mat = new Materia();
-                    mat.setId(rs.getInt("mat_id"));
-                    mat.setNombre(rs.getString("mat_nombre"));
-                    c.setMateria(mat);
-
-                    lista.add(c);
-                }
-            }
-            return lista;
-        } catch (SQLException e) {
-            System.err.println("Error al listar clases por alumno: " + e.getMessage());
-            return lista;
-        }
+    // En ClaseModel.insertar(Clase clase):
+public boolean insertar(Clase clase) {
+    String sql = "INSERT INTO clases (materia_id, maestro_id, horario, numero_aula, "
+            + "dias_semana, costo, ciclo_escolar, modalidad) VALUES (?,?,?,?,?,?,?,?)";
+    try (Connection con = ConexionDB.getConnection()) {
+        int filas = runner.update(con, sql,
+                clase.getMateria().getId(),
+                clase.getMaestro().getId(),
+                clase.getHorario(),
+                clase.getNumeroAula(),
+                clase.getDiasSemana(),
+                clase.getCosto(),
+                clase.getCicloEscolar(),
+                clase.getModalidad());
+        return filas > 0;
+    } catch (SQLException e) {
+        System.err.println("Error al insertar clase: " + e.getMessage());
+        return false;
     }
+}
 
-    public boolean insertar(Clase clase) {
-        String sql = "INSERT INTO clases (materia_id, maestro_id, horario, numero_aula, "
-                + "dias_semana, costo, ciclo_escolar, modalidad) VALUES (?,?,?,?,?,?,?)";
-        try (Connection con = ConexionDB.getConnection()) {
-            int filas = runner.update(con, sql,
-                    clase.getMateria().getId(), clase.getMaestro().getId(),
-                    clase.getHorario(), clase.getNumeroAula(),
-                    clase.getDiasSemana(), clase.getCosto(), clase.getCicloEscolar());
-            return filas > 0;
-        } catch (SQLException e) {
-            System.err.println("Error al insertar clase: " + e.getMessage());
-            return false;
-        }
-    }
 
     public Clase obtenerPorId(int id) {
         List<Clase> lista = listar();
@@ -120,6 +93,7 @@ public class ClaseModel {
                     clase.getMateria().getId(), clase.getMaestro().getId(),
                     clase.getHorario(), clase.getNumeroAula(),
                     clase.getDiasSemana(), clase.getCosto(), clase.getCicloEscolar(),
+                    clase.getModalidad(),
                     clase.getId());
             return filas > 0;
         } catch (SQLException e) {
@@ -129,19 +103,77 @@ public class ClaseModel {
     }
 
     public boolean eliminar(int id) {
-        String sql = "DELETE FROM clases WHERE id = ?";
-        try (Connection con = ConexionDB.getConnection()) {
-            int filas = runner.update(con, sql, id);
-            return filas > 0;
-        } catch (SQLException e) {
-            System.err.println("Error al eliminar clase: " + e.getMessage());
-            return false;
+    Connection con = null;
+    try {
+        con = ConexionDB.getConnection();
+        con.setAutoCommit(false);
+
+        runner.update(con, "DELETE FROM alumnos_clases WHERE clase_id = ?", id);
+        int filas = runner.update(con, "DELETE FROM clases WHERE id = ?", id);
+
+        con.commit();
+        return filas > 0;
+    } catch (SQLException e) {
+        if (con != null) {
+            try {
+                con.rollback();
+            } catch (SQLException ex) {
+                System.err.println("Error al revertir eliminación de clase: " + ex.getMessage());
+            }
+        }
+        System.err.println("Error al eliminar clase: " + e.getMessage());
+        return false;
+    } finally {
+        if (con != null) {
+            try {
+                con.setAutoCommit(true);
+                con.close();
+            } catch (SQLException ex) {
+                System.err.println("Error al cerrar conexión: " + ex.getMessage());
+            }
         }
     }
+}
 
     private static String vacioANull(String s) {
         return (s == null || s.trim().isEmpty()) ? null : s.trim();
     }
 
+    public List<Clase> listarPorAlumno(int id) {
+    List<Clase> lista = new ArrayList<>();
+    String sql = """
+        SELECT c.id, c.horario, c.numero_aula,
+               m.id AS materia_id, m.nombre AS materia_nombre
+        FROM alumnos_clases ac
+        INNER JOIN clases c ON c.id = ac.clase_id
+        LEFT JOIN materias m ON m.id = c.materia_id
+        WHERE ac.alumno_id = ?
+    """;
+
+    try (Connection con = ConexionDB.getConnection();
+         PreparedStatement ps = con.prepareStatement(sql)) {
+        ps.setInt(1, id);
+        try (ResultSet rs = ps.executeQuery()) {
+            while (rs.next()) {
+                Clase c = new Clase();
+                c.setId(rs.getInt("id"));
+                c.setHorario(rs.getString("horario"));
+                c.setNumeroAula(rs.getString("numero_aula"));
+
+                Materia m = new Materia();
+                m.setId(rs.getInt("materia_id"));
+                m.setNombre(rs.getString("materia_nombre"));
+                c.setMateria(m);
+
+                lista.add(c);
+            }
+        }
+    } catch (SQLException e) {
+        e.printStackTrace();
+    }
+    return lista;
+}
+
+    
     
 }

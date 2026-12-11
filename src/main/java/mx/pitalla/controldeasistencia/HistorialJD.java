@@ -5,10 +5,13 @@ import java.util.ArrayList;
 import javax.swing.JOptionPane;
 import javax.swing.table.DefaultTableModel;
 import java.util.List;
+import javax.swing.DefaultComboBoxModel;
 import mx.pitalla.controldeasistencia.controllers.ClaseController;
 
 import mx.pitalla.controldeasistencia.controllers.AsistenciaController;
 import mx.pitalla.controldeasistencia.controllers.Sesion;
+import mx.pitalla.controldeasistencia.models.ClaseModel;
+import mx.pitallacontroldeasistencia.entities.Alumno;
 import mx.pitallacontroldeasistencia.entities.Asistencia;
 import mx.pitallacontroldeasistencia.entities.Clase;
 
@@ -19,7 +22,8 @@ public class HistorialJD extends javax.swing.JDialog {
 
     private final AsistenciaController controller =
             new AsistenciaController();
-
+    
+    private Alumno alumno;
     private DefaultTableModel modelo;
 
     private static final java.util.logging.Logger logger =
@@ -33,22 +37,41 @@ public class HistorialJD extends javax.swing.JDialog {
     // Constructor que recibe la ventana principal y la clase
     public HistorialJD(java.awt.Frame parent, Clase c) {
         super(parent, true);
-
         initComponents();
+        modelo = (DefaultTableModel) tblResumen.getModel();
+        alumno = Sesion.get().getAlumno();
+        if (alumno == null) {
+            lblResumen.setText("Inicia sesión como alumno para consultar tu historial.");
+            return;
+        }
+        lblCorreo.setText(alumno.getCorreo());
+        cargarComboClases();
+        if (c != null) {                           // seleccionar por id: Clase no define equals()
+            for (int i = 0; i < cmbClases.getItemCount(); i++) {
+                if (cmbClases.getItemAt(i).getId() == c.getId()) { cmbClases.setSelectedIndex(i); break; }
+            }
+        }
+        cmbClases.addActionListener(e -> cargar());
+        cargar();
+    }
 
-        modelo = (DefaultTableModel) tblSolicitudes.getModel();
+    private void cargarComboClases() {
+        DefaultComboBoxModel<Clase> m = new DefaultComboBoxModel<>();
+        for (Clase c : Sesion.get().getMisClases()) m.addElement(c);
+        cmbClases.setModel(m);
 
-        // Configurar el selector de clases
-        cmbClases.setModel(
-                new javax.swing.DefaultComboBoxModel<Clase>()
-        );
-
+        Clase seleccionada = (Clase) cmbClases.getSelectedItem();
+        if (seleccionada == null) {
+            lblResumen.setText("Resumen: 0 registros");
+            return;
+        }
         // Cargar las clases del alumno (con respaldo si se entra sin sesión de alumno)
-     List<Clase> misClases = Sesion.get().getMisClases();
-     if (misClases != null) {
-         for (Clase clase : misClases) {
-             cmbClases.addItem(clase);
+        List<Clase> misClases = Sesion.get().getMisClases();
+            if (misClases != null) {
+                for (Clase clase : misClases) {
+                    cmbClases.addItem(clase);
          }
+            Object c = null;
 
         // Seleccionar la clase recibida
         if (c != null) {
@@ -73,12 +96,12 @@ public class HistorialJD extends javax.swing.JDialog {
         jPanel2 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
+        lblCorreo = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         cmbClases = new javax.swing.JComboBox<>();
         jScrollPane1 = new javax.swing.JScrollPane();
-        tblSolicitudes = new javax.swing.JTable();
+        tblResumen = new javax.swing.JTable();
         lblResumen = new javax.swing.JLabel();
 
         jLabel5.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
@@ -114,9 +137,9 @@ public class HistorialJD extends javax.swing.JDialog {
         jLabel7.setMaximumSize(new java.awt.Dimension(100, 38));
         jLabel7.setMinimumSize(new java.awt.Dimension(100, 38));
 
-        jLabel6.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
-        jLabel6.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel6.setText("carlos.lopez278943@potros.itson.edu.mx");
+        lblCorreo.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        lblCorreo.setForeground(new java.awt.Color(255, 255, 255));
+        lblCorreo.setText("carlos.lopez278943@potros.itson.edu.mx");
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -124,7 +147,7 @@ public class HistorialJD extends javax.swing.JDialog {
         jLabel2.setForeground(new java.awt.Color(51, 51, 255));
         jLabel2.setText("Clase:");
 
-        tblSolicitudes.setModel(new javax.swing.table.DefaultTableModel(
+        tblResumen.setModel(new javax.swing.table.DefaultTableModel(
             new Object [][] {
                 {null, null, null, null, null},
                 {null, null, null, null, null},
@@ -135,7 +158,7 @@ public class HistorialJD extends javax.swing.JDialog {
                 "Fecha", "Entrada", "Salida", "Estatus", "Justificación"
             }
         ));
-        jScrollPane1.setViewportView(tblSolicitudes);
+        jScrollPane1.setViewportView(tblResumen);
 
         lblResumen.setFont(new java.awt.Font("Segoe UI", 1, 14)); // NOI18N
         lblResumen.setForeground(new java.awt.Color(51, 51, 255));
@@ -183,7 +206,7 @@ public class HistorialJD extends javax.swing.JDialog {
                 .addGap(17, 17, 17)
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 378, Short.MAX_VALUE)
-                .addComponent(jLabel6)
+                .addComponent(lblCorreo)
                 .addGap(14, 14, 14))
             .addGroup(jPanel1Layout.createSequentialGroup()
                 .addContainerGap()
@@ -205,7 +228,7 @@ public class HistorialJD extends javax.swing.JDialog {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel1)
-                    .addComponent(jLabel6))
+                    .addComponent(lblCorreo))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap())
@@ -301,13 +324,13 @@ public class HistorialJD extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JPanel jPanel1;
     private javax.swing.JPanel jPanel2;
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
+    private javax.swing.JLabel lblCorreo;
     private javax.swing.JLabel lblResumen;
-    private javax.swing.JTable tblSolicitudes;
+    private javax.swing.JTable tblResumen;
     // End of variables declaration//GEN-END:variables
 }

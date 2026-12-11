@@ -1,7 +1,10 @@
 package mx.pitalla.controldeasistencia;
 
+import java.util.List;
 import javax.swing.JOptionPane;
 import mx.pitalla.controldeasistencia.controllers.ClaseController;
+import mx.pitalla.controldeasistencia.models.MaestroModel;
+import mx.pitalla.controldeasistencia.models.MateriaModel;
 import mx.pitallacontroldeasistencia.entities.Clase;
 import mx.pitallacontroldeasistencia.entities.Materia;
 import mx.pitallacontroldeasistencia.entities.Maestro;
@@ -15,12 +18,32 @@ public class ClasesJD extends javax.swing.JDialog {
     public ClasesJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        
+        cargarCombos();
         clasesController = new ClaseController();
         clasesController.llenarTabla(tblClases);
         
-        claseSeleccionada = new Clase();
+        claseSeleccionada = null;
         jButton1.addActionListener(evt -> editarSeleccionada());
+    }
+    
+        private void cargarCombos() {
+            cmbMateria.removeAllItems();
+            List<Materia> materias = new MateriaModel().listar();
+            System.out.println("Materias cargadas: " + (materias == null ? "null" : materias.size()));
+            if (materias != null) {
+                for (Materia m : materias) {
+                    cmbMateria.addItem(m);
+                }
+            }
+
+            cmbMaestro.removeAllItems();
+            List<Maestro> maestros = new MaestroModel().listar();
+            System.out.println("Maestros cargados: " + (maestros == null ? "null" : maestros.size()));
+            if (maestros != null) {
+                for (Maestro ma : maestros) {
+                    cmbMaestro.addItem(ma);
+                }
+            }
     }
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -36,8 +59,6 @@ public class ClasesJD extends javax.swing.JDialog {
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
-        tfMateria = new javax.swing.JTextField();
-        tfMaestro = new javax.swing.JTextField();
         tfNumeroAula = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblClases = new javax.swing.JTable();
@@ -52,6 +73,8 @@ public class ClasesJD extends javax.swing.JDialog {
         tfCicloEscolar = new javax.swing.JTextField();
         tfCosto = new javax.swing.JTextField();
         cmbModalidad = new javax.swing.JComboBox<>();
+        cmbMateria = new javax.swing.JComboBox<>();
+        cmbMaestro = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
@@ -173,35 +196,31 @@ public class ClasesJD extends javax.swing.JDialog {
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(23, 23, 23)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(23, 23, 23)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                                .addComponent(tfHorario, javax.swing.GroupLayout.Alignment.LEADING)
-                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                    .addComponent(jLabel5)
-                                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                        .addComponent(jLabel4)
-                                        .addComponent(jLabel3)
-                                        .addComponent(jLabel2)
-                                        .addComponent(tfMateria)
-                                        .addComponent(tfMaestro)
-                                        .addComponent(tfNumeroAula, javax.swing.GroupLayout.DEFAULT_SIZE, 167, Short.MAX_VALUE))
-                                    .addComponent(jLabel6)
-                                    .addComponent(jLabel8)
-                                    .addComponent(jLabel9))
-                                .addComponent(tfDiasSemana)
-                                .addComponent(tfCicloEscolar)
-                                .addComponent(tfCosto)
-                                .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel3Layout.createSequentialGroup()
-                                    .addGap(20, 20, 20)
-                                    .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                            .addComponent(jLabel10)))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                        .addGap(24, 24, 24)
-                        .addComponent(cmbModalidad, javax.swing.GroupLayout.PREFERRED_SIZE, 166, javax.swing.GroupLayout.PREFERRED_SIZE)))
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 33, Short.MAX_VALUE)
+                    .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
+                            .addComponent(tfHorario, javax.swing.GroupLayout.Alignment.LEADING)
+                            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                                .addComponent(jLabel5)
+                                .addComponent(jLabel4)
+                                .addComponent(jLabel3)
+                                .addComponent(jLabel2)
+                                .addComponent(tfNumeroAula, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                .addComponent(jLabel6)
+                                .addComponent(jLabel8)
+                                .addComponent(jLabel9))
+                            .addComponent(tfDiasSemana)
+                            .addComponent(tfCicloEscolar)
+                            .addComponent(tfCosto)
+                            .addGroup(javax.swing.GroupLayout.Alignment.LEADING, jPanel3Layout.createSequentialGroup()
+                                .addGap(20, 20, 20)
+                                .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)))
+                        .addComponent(jLabel10)
+                        .addComponent(cmbModalidad, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 166, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cmbMateria, javax.swing.GroupLayout.Alignment.TRAILING, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(cmbMaestro, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                 .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 597, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(15, 15, 15))
         );
@@ -211,13 +230,13 @@ public class ClasesJD extends javax.swing.JDialog {
                 .addContainerGap()
                 .addComponent(jLabel2)
                 .addGap(5, 5, 5)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addComponent(tfMateria, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cmbMateria, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(tfMaestro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cmbMaestro, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jLabel4)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
@@ -242,7 +261,7 @@ public class ClasesJD extends javax.swing.JDialog {
                         .addComponent(jLabel10)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(cmbModalidad, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 414, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, 24, Short.MAX_VALUE)
                 .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE))
         );
@@ -293,20 +312,49 @@ public class ClasesJD extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        Materia mat = (Materia) cmbMateria.getSelectedItem();
+        Maestro mae = (Maestro) cmbMaestro.getSelectedItem();
+
+        if (mat == null || mae == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona una materia y un maestro.");
+            return;
+        }
+
+        String horario = tfHorario.getText().trim();
+        String numeroAula = tfNumeroAula.getText().trim();
+        String diasSemana = tfDiasSemana.getText().trim();
+        String cicloEscolar = tfCicloEscolar.getText().trim();
+        String modalidad = cmbModalidad.getSelectedItem().toString();
+
+        if (horario.isEmpty() || numeroAula.isEmpty() || diasSemana.isEmpty() || cicloEscolar.isEmpty()) {
+            JOptionPane.showMessageDialog(this, "Completa todos los campos.");
+            return;
+        }
+
+        double costo;
         try {
-            Materia materia = new Materia(); materia.setId(Integer.parseInt(tfMateria.getText().trim()));
-            Maestro maestro = new Maestro(); maestro.setId(Integer.parseInt(tfMaestro.getText().trim()));
-            Clase clase = new Clase(claseSeleccionada == null ? 0 : claseSeleccionada.getId(), materia, maestro,
-                    tfHorario.getText().trim(), tfNumeroAula.getText().trim(), 
-                    tfDiasSemana.getText().trim(), Double.parseDouble(tfCosto.getText().trim()), 
-                    tfCicloEscolar.getText().trim());
-            boolean ok = claseSeleccionada == null ? clasesController.insertar(clase) : 
-                    clasesController.actualizar(clase);
-            JOptionPane.showMessageDialog(this, ok ? 
-                    "Materia guardada correctamente." : "No se pudo guardar la clase.");
-            if (ok) { clasesController.llenarTabla(tblClases); 
-            limpiar(); }
-        } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Verifica los campos numéricos y el ID de carrera: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
+            String costoTexto = tfCosto.getText().trim().replace(":", ".").replace(",", ".");
+            costo = Double.parseDouble(costoTexto);
+        } catch (NumberFormatException e) {
+            JOptionPane.showMessageDialog(this, "Ingresa un costo válido, por ejemplo: 900.00");
+            tfCosto.requestFocus();
+            return;
+        }
+        Clase clase = new Clase(0, mat, mae, tfHorario.getText(), tfNumeroAula.getText(),
+        tfDiasSemana.getText(), costo, tfCicloEscolar.getText(), modalidad);
+        if( clasesController.insertar(clase) ){
+            JOptionPane.showMessageDialog(null, "Clase "+clase.getNombre()+ " creada exitosamente!");
+            clasesController.llenarTabla(tblClases);
+        }else{
+            JOptionPane.showMessageDialog(null, "Algo salio mal, vuelve a intentarlo!"); 
+          }
+
+
+        tfHorario.setText("");
+        tfNumeroAula.setText("");
+        tfDiasSemana.setText("");
+        tfCosto.setText("");
+        tfCicloEscolar.setText("");
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void tblClasesMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblClasesMouseClicked
@@ -324,31 +372,76 @@ public class ClasesJD extends javax.swing.JDialog {
             else JOptionPane.showMessageDialog(this, "No se pudo eliminar. Puede tener asistencias o alumnos relacionados.");
         }
     }//GEN-LAST:event_btnEliminarActionPerformed
-
-
-
     private Clase leerFormulario() {
-        int materiaId = Integer.parseInt(tfMateria.getText().trim());
-        int maestroId = Integer.parseInt(tfMaestro.getText().trim());
+        Materia materia = (Materia) cmbMateria.getSelectedItem();
+        Maestro maestro = (Maestro) cmbMaestro.getSelectedItem();
+        
+        if (materia == null || maestro == null) {
+            throw new IllegalArgumentException("Selecciona una materia y un maestro.");
+        }   
+
         String horario = tfNumeroAula.getText().trim();
-        java.util.regex.Matcher m = java.util.regex.Pattern.compile("([0-2]?\\d:[0-5]\\d)\\s*[-a]\\s*([0-2]?\\d:[0-5]\\d)", java.util.regex.Pattern.CASE_INSENSITIVE).matcher(horario);
-        if (!m.matches()) throw new IllegalArgumentException("Horario debe ser HH:mm - HH:mm");
-        Materia materia = new Materia(); materia.setId(materiaId);
-        Maestro maestro = new Maestro(); maestro.setId(maestroId);
-        return new Clase(claseSeleccionada == null ? 0 : claseSeleccionada.getId(), materia, maestro,
-                horario, tfHorario.getText().trim(), tfDiasSemana.getText().trim(),
-                Double.parseDouble(tfCicloEscolar.getText().trim()), tfCosto.getText().trim());
-    }
-    private boolean actualizarConId(Clase c) { return clasesController.actualizar(c); }
+        double costo = Double.parseDouble(
+            tfCicloEscolar.getText().trim().replace(':', '.').replace(',', '.')
+    );
+        
+        Clase clase = new Clase(
+            claseSeleccionada == null ? 0 : claseSeleccionada.getId(),
+            materia,
+            maestro,
+            horario,
+   tfNumeroAula.getText().trim(),
+   tfDiasSemana.getText().trim(),
+            costo,
+  tfCicloEscolar.getText().trim(),
+    String.valueOf(cmbModalidad.getSelectedItem())
+        );
+    return clase;
+}   
+    
     private void editarSeleccionada() {
-        if (claseSeleccionada == null) { JOptionPane.showMessageDialog(this, "Selecciona una clase de la tabla."); return; }
-        tfMateria.setText(String.valueOf(claseSeleccionada.getMateria().getId()));
-        tfMaestro.setText(claseSeleccionada.getMaestro() == null ? "" : String.valueOf(claseSeleccionada.getMaestro().getId()));
-        tfNumeroAula.setText(claseSeleccionada.getHorario()); tfHorario.setText(claseSeleccionada.getNumeroAula());
-        tfDiasSemana.setText(claseSeleccionada.getDiasSemana()); tfCicloEscolar.setText(String.valueOf(claseSeleccionada.getCosto()));
-        tfCosto.setText(claseSeleccionada.getCicloEscolar());
+    if (claseSeleccionada == null) {
+        JOptionPane.showMessageDialog(this, "Selecciona una clase");
+        return;
     }
-    private void limpiar() { claseSeleccionada = null; tfMateria.setText(""); tfMaestro.setText(""); 
+
+    if (claseSeleccionada.getMateria() != null) {
+        seleccionarMateriaPorId(claseSeleccionada.getMateria().getId());
+    }
+    if (claseSeleccionada.getMaestro() != null) {
+        seleccionarMaestroPorId(claseSeleccionada.getMaestro().getId());
+    }
+
+    tfNumeroAula.setText(claseSeleccionada.getHorario());
+    tfHorario.setText(claseSeleccionada.getNumeroAula());
+    tfDiasSemana.setText(claseSeleccionada.getDiasSemana());
+    tfCicloEscolar.setText(String.valueOf(claseSeleccionada.getCosto()));
+    tfCosto.setText(claseSeleccionada.getCicloEscolar());
+    cmbModalidad.setSelectedItem(claseSeleccionada.getModalidad());
+
+}
+
+    private void seleccionarMateriaPorId(int id) {
+        for (int i = 0; i < cmbMateria.getItemCount(); i++) {
+            Materia m = cmbMateria.getItemAt(i);
+            if (m != null && m.getId() == id) {
+                cmbMateria.setSelectedIndex(i);
+                return;
+            }
+        }
+    }
+
+    private void seleccionarMaestroPorId(int id) {
+        for (int i = 0; i < cmbMaestro.getItemCount(); i++) {
+            Maestro ma = cmbMaestro.getItemAt(i);
+            if (ma != null && ma.getId() == id) {
+                cmbMaestro.setSelectedIndex(i);
+                return;
+            }
+        }
+    }
+    
+    private void limpiar() { claseSeleccionada = null; 
     tfNumeroAula.setText(""); tfHorario.setText(""); tfDiasSemana.setText(""); tfCicloEscolar.setText(""); 
     tfCosto.setText(""); 
     }
@@ -372,6 +465,8 @@ public class ClasesJD extends javax.swing.JDialog {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnGuardar;
+    private javax.swing.JComboBox<Maestro> cmbMaestro;
+    private javax.swing.JComboBox<Materia> cmbMateria;
     private javax.swing.JComboBox<String> cmbModalidad;
     private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
@@ -393,8 +488,6 @@ public class ClasesJD extends javax.swing.JDialog {
     private javax.swing.JTextField tfCosto;
     private javax.swing.JTextField tfDiasSemana;
     private javax.swing.JTextField tfHorario;
-    private javax.swing.JTextField tfMaestro;
-    private javax.swing.JTextField tfMateria;
     private javax.swing.JTextField tfNumeroAula;
     // End of variables declaration//GEN-END:variables
 }

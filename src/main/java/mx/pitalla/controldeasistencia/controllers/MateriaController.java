@@ -30,13 +30,13 @@ public class MateriaController{
                 datosTabla.addRow(new Object[]{
                     ma.getId(),
                     ma.getNombre(),
-                    ma.getCarrera(),
-                    ma.getClaveMateria(),
+                    ma.getCarrera() == null ? "" : ma.getCarrera().getNombre(),
+                    ma.getClaveMateria() == null ? "" : ma.getClaveMateria(),
                     ma.getCreditos(),
                     ma.getHoras_semana(),
                     ma.getSemestre()
-                    }
-                );
+                });
+
             }
         }
         tabla.setModel(datosTabla);

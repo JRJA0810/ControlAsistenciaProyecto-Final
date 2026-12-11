@@ -1,7 +1,9 @@
 package mx.pitalla.controldeasistencia;
 
+import java.util.List;
 import javax.swing.JOptionPane;
 import mx.pitalla.controldeasistencia.controllers.MateriaController;
+import mx.pitalla.controldeasistencia.models.CarreraModel;
 import mx.pitallacontroldeasistencia.entities.Carrera;
 import mx.pitallacontroldeasistencia.entities.Materia;
 
@@ -14,13 +16,25 @@ public class MateriasJD extends javax.swing.JDialog {
     public MateriasJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        cargarCarreras();
         
         materiasController = new MateriaController();
         materiasController.llenarTabla(tblMaterias);
         
-        materiaSeleccionada = new Materia();
+        materiaSeleccionada = null;
         jButton1.addActionListener(evt -> editarSeleccionada());
     }
+    
+        private void cargarCarreras() {
+            cmbCarrera.removeAllItems();
+            List<Carrera> carreras = new CarreraModel().listar();
+            if (carreras != null) {
+                for (Carrera c : carreras) {
+                    cmbCarrera.addItem(c);
+                }
+            }
+        }
+
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -36,7 +50,6 @@ public class MateriasJD extends javax.swing.JDialog {
         jLabel3 = new javax.swing.JLabel();
         jLabel4 = new javax.swing.JLabel();
         tfNombreM = new javax.swing.JTextField();
-        tfCarrera = new javax.swing.JTextField();
         tfCreditos = new javax.swing.JTextField();
         jScrollPane1 = new javax.swing.JScrollPane();
         tblMaterias = new javax.swing.JTable();
@@ -47,6 +60,7 @@ public class MateriasJD extends javax.swing.JDialog {
         tfClaveMateria = new javax.swing.JTextField();
         tfHorasSemana = new javax.swing.JTextField();
         tfSemestre = new javax.swing.JTextField();
+        cmbCarrera = new javax.swing.JComboBox<>();
 
         setDefaultCloseOperation(javax.swing.WindowConstants.DISPOSE_ON_CLOSE);
 
@@ -157,32 +171,35 @@ public class MateriasJD extends javax.swing.JDialog {
         jPanel3.setLayout(jPanel3Layout);
         jPanel3Layout.setHorizontalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+            .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
+                .addContainerGap(41, Short.MAX_VALUE)
+                .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addGap(651, 651, 651))
             .addGroup(jPanel3Layout.createSequentialGroup()
+                .addGap(23, 23, 23)
                 .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addGroup(jPanel3Layout.createSequentialGroup()
-                        .addGap(23, 23, 23)
-                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.TRAILING, false)
-                            .addComponent(tfClaveMateria, javax.swing.GroupLayout.Alignment.LEADING)
-                            .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                                .addComponent(jLabel5)
-                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
-                                    .addComponent(jLabel4)
+                        .addComponent(jLabel2)
+                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
+                    .addGroup(jPanel3Layout.createSequentialGroup()
+                        .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                            .addComponent(tfClaveMateria)
+                            .addComponent(tfHorasSemana, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(tfSemestre, javax.swing.GroupLayout.Alignment.TRAILING)
+                            .addComponent(cmbCarrera, javax.swing.GroupLayout.Alignment.TRAILING, 0, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                            .addGroup(jPanel3Layout.createSequentialGroup()
+                                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                                     .addComponent(jLabel3)
-                                    .addComponent(jLabel2)
-                                    .addComponent(tfNombreM)
-                                    .addComponent(tfCarrera)
-                                    .addComponent(tfCreditos, javax.swing.GroupLayout.DEFAULT_SIZE, 167, Short.MAX_VALUE))
-                                .addComponent(jLabel6)
-                                .addComponent(jLabel8))
-                            .addComponent(tfHorasSemana)
-                            .addComponent(tfSemestre))
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE))
-                    .addGroup(javax.swing.GroupLayout.Alignment.TRAILING, jPanel3Layout.createSequentialGroup()
-                        .addContainerGap(javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 124, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(39, 39, 39)))
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 577, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(35, 35, 35))
+                                    .addComponent(tfNombreM, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel4)
+                                    .addComponent(jLabel5)
+                                    .addComponent(tfCreditos, javax.swing.GroupLayout.PREFERRED_SIZE, 167, javax.swing.GroupLayout.PREFERRED_SIZE)
+                                    .addComponent(jLabel6)
+                                    .addComponent(jLabel8))
+                                .addGap(0, 0, Short.MAX_VALUE)))
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
+                        .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 577, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addGap(35, 35, 35))))
         );
         jPanel3Layout.setVerticalGroup(
             jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
@@ -190,18 +207,18 @@ public class MateriasJD extends javax.swing.JDialog {
                 .addContainerGap()
                 .addComponent(jLabel2)
                 .addGap(5, 5, 5)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
                     .addGroup(jPanel3Layout.createSequentialGroup()
                         .addComponent(tfNombreM, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(tfCarrera, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                        .addComponent(cmbCarrera, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jLabel4)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(tfClaveMateria, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(12, 12, 12)
+                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                         .addComponent(jLabel5)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(tfCreditos, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
@@ -209,13 +226,13 @@ public class MateriasJD extends javax.swing.JDialog {
                         .addComponent(jLabel6)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                         .addComponent(tfHorasSemana, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addGap(5, 5, 5)
-                        .addComponent(jLabel8)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                        .addComponent(tfSemestre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                        .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                        .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE))
-                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 316, javax.swing.GroupLayout.PREFERRED_SIZE))
+                        .addComponent(jLabel8)
+                        .addGap(5, 5, 5)
+                        .addComponent(tfSemestre, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                    .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
+                .addComponent(btnGuardar, javax.swing.GroupLayout.PREFERRED_SIZE, 29, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addContainerGap(56, Short.MAX_VALUE))
         );
 
@@ -266,15 +283,26 @@ public class MateriasJD extends javax.swing.JDialog {
     }// </editor-fold>//GEN-END:initComponents
 
     private void btnGuardarActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_btnGuardarActionPerformed
+        Carrera carrera = (Carrera) cmbCarrera.getSelectedItem();
+        
+        if (carrera == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona una carrera.");
+            return;
+        }
+
         try {
-            Carrera carrera = new Carrera(); carrera.setId(Integer.parseInt(tfCarrera.getText().trim()));
-            Materia materia = new Materia(materiaSeleccionada == null ? 0 : materiaSeleccionada.getId(), tfNombreM.getText().trim(), carrera,
-                    tfClaveMateria.getText().trim(), Integer.parseInt(tfCreditos.getText().trim()),
-                    Integer.parseInt(tfHorasSemana.getText().trim()), Integer.parseInt(tfSemestre.getText().trim()));
-            boolean ok = materiaSeleccionada == null ? materiasController.insertar(materia) : materiasController.actualizar(materia);
-            JOptionPane.showMessageDialog(this, ok ? "Materia guardada correctamente." : "No se pudo guardar la materia.");
+            Materia materia = new Materia(materiaSeleccionada == null ? 0 : materiaSeleccionada.getId(), 
+                    tfNombreM.getText().trim(), carrera,tfClaveMateria.getText().trim(), 
+                    Integer.parseInt(tfCreditos.getText().trim()),
+                    Integer.parseInt(tfHorasSemana.getText().trim()), 
+                    Integer.parseInt(tfSemestre.getText().trim()));
+            boolean ok = materiaSeleccionada == null ? materiasController.insertar(materia) : 
+                    materiasController.actualizar(materia);
+            JOptionPane.showMessageDialog
+        (this, ok ? "Materia guardada correctamente." : "No se pudo guardar la materia.");
             if (ok) { materiasController.llenarTabla(tblMaterias); limpiarMateria(); }
-        } catch (Exception ex) { JOptionPane.showMessageDialog(this, "Verifica los campos numéricos y el ID de carrera: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
+        } catch (Exception ex) { JOptionPane.showMessageDialog
+        (this, "Verifica los campos numéricos y el ID de carrera: " + ex.getMessage(), "Error", JOptionPane.ERROR_MESSAGE); }
     }//GEN-LAST:event_btnGuardarActionPerformed
 
     private void tblMateriasMouseClicked(java.awt.event.MouseEvent evt) {//GEN-FIRST:event_tblMateriasMouseClicked
@@ -293,11 +321,12 @@ public class MateriasJD extends javax.swing.JDialog {
 
     private void editarSeleccionada() {
         if (materiaSeleccionada == null) { JOptionPane.showMessageDialog(this, "Selecciona una materia."); return; }
-        tfNombreM.setText(materiaSeleccionada.getNombre()); tfCarrera.setText(String.valueOf(materiaSeleccionada.getCarrera().getId()));
+        tfNombreM.setText(materiaSeleccionada.getNombre()); 
         tfClaveMateria.setText(materiaSeleccionada.getClaveMateria()); tfCreditos.setText(String.valueOf(materiaSeleccionada.getCreditos()));
         tfHorasSemana.setText(String.valueOf(materiaSeleccionada.getHoras_semana())); tfSemestre.setText(String.valueOf(materiaSeleccionada.getSemestre()));
     }
-    private void limpiarMateria() { materiaSeleccionada = null; tfNombreM.setText(""); tfCarrera.setText(""); tfClaveMateria.setText(""); tfCreditos.setText(""); tfHorasSemana.setText(""); tfSemestre.setText(""); }
+    private void limpiarMateria() { materiaSeleccionada = null; tfNombreM.setText(""); tfClaveMateria.setText(""); 
+    tfCreditos.setText(""); tfHorasSemana.setText(""); tfSemestre.setText(""); }
 
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(new Runnable() {
@@ -318,6 +347,7 @@ public class MateriasJD extends javax.swing.JDialog {
     // Variables declaration - do not modify//GEN-BEGIN:variables
     private javax.swing.JButton btnEliminar;
     private javax.swing.JButton btnGuardar;
+    private javax.swing.JComboBox<Carrera> cmbCarrera;
     private javax.swing.JButton jButton1;
     private javax.swing.JLabel jLabel1;
     private javax.swing.JLabel jLabel2;
@@ -332,7 +362,6 @@ public class MateriasJD extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JTable tblMaterias;
-    private javax.swing.JTextField tfCarrera;
     private javax.swing.JTextField tfClaveMateria;
     private javax.swing.JTextField tfCreditos;
     private javax.swing.JTextField tfHorasSemana;

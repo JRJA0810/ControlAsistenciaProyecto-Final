@@ -14,6 +14,9 @@ import java.util.List;
 import javax.swing.DefaultComboBoxModel;
 import javax.swing.table.DefaultTableModel;
 import mx.pitalla.controldeasistencia.controllers.ClaseController;
+import mx.pitalla.controldeasistencia.controllers.JustificacionController;
+import mx.pitallacontroldeasistencia.entities.Alumno;
+
 
 public class JustificarFaltaJD extends javax.swing.JDialog {
     private static final DateTimeFormatter FECHA = DateTimeFormatter.ofPattern("dd/MM/yyyy");
@@ -27,20 +30,21 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
         public boolean isCellEditable(int r, int c) {
             return false;
         }
-    
-    
+    private Alumno alumno;
     private static final java.util.logging.Logger logger = java.util.logging.Logger.getLogger(JustificarFaltaJD.class.getName());
 
     public JustificarFaltaJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
-        
+        alumno = Sesion.get().getAlumno();
         modeloCola = (DefaultTableModel) tblSolicitudes.getModel();
-        cargarClases();
+        modeloCola.setRowCount(0);               // quita las 4 filas vacías del diseñador
+        if (alumno != null) lblCorreo.setText(alumno.getCorreo());
+        cargarComboClases();
         refrescarCola();
     }
 
-    private void cargarClases() {
+    private void cargarComboClases() {
         DefaultComboBoxModel<Clase> modeloCombo = new DefaultComboBoxModel<>();
         List<Clase> lista = Sesion.get().getMisClases();
         if (lista != null) {
@@ -62,7 +66,7 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
         jPanel2 = new javax.swing.JPanel();
         jLabel1 = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
-        jLabel6 = new javax.swing.JLabel();
+        lblCorreo = new javax.swing.JLabel();
         jPanel3 = new javax.swing.JPanel();
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
@@ -109,9 +113,9 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
         jLabel7.setMaximumSize(new java.awt.Dimension(100, 38));
         jLabel7.setMinimumSize(new java.awt.Dimension(100, 38));
 
-        jLabel6.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
-        jLabel6.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel6.setText("carlos.lopez278943@potros.itson.edu.mx");
+        lblCorreo.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        lblCorreo.setForeground(new java.awt.Color(255, 255, 255));
+        lblCorreo.setText("carlos.lopez278943@potros.itson.edu.mx");
 
         jPanel3.setBackground(new java.awt.Color(255, 255, 255));
 
@@ -199,13 +203,13 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
                     .addComponent(jLabel4, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
                     .addComponent(tfFecha))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
-                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
-                    .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, 45, Short.MAX_VALUE)
-                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE))
+                .addGroup(jPanel3Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING, false)
+                    .addComponent(jScrollPane2, javax.swing.GroupLayout.PREFERRED_SIZE, 0, Short.MAX_VALUE)
+                    .addComponent(jLabel8, javax.swing.GroupLayout.DEFAULT_SIZE, 34, Short.MAX_VALUE))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
                 .addComponent(jLabel3, javax.swing.GroupLayout.PREFERRED_SIZE, 27, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 137, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
+                .addComponent(jScrollPane1, javax.swing.GroupLayout.PREFERRED_SIZE, 206, javax.swing.GroupLayout.PREFERRED_SIZE)
                 .addGap(18, 18, 18)
                 .addComponent(jButton5)
                 .addContainerGap())
@@ -219,7 +223,7 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
                 .addGap(17, 17, 17)
                 .addComponent(jLabel1)
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                .addComponent(jLabel6)
+                .addComponent(lblCorreo)
                 .addGap(14, 14, 14))
             .addComponent(jPanel3, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
             .addGroup(jPanel1Layout.createSequentialGroup()
@@ -241,9 +245,10 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.UNRELATED)
                 .addGroup(jPanel1Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
                     .addComponent(jLabel1)
-                    .addComponent(jLabel6))
+                    .addComponent(lblCorreo))
                 .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED)
-                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE))
+                .addComponent(jPanel3, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
+                .addContainerGap())
         );
 
         javax.swing.GroupLayout layout = new javax.swing.GroupLayout(getContentPane());
@@ -256,7 +261,7 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
             layout.createParallelGroup(javax.swing.GroupLayout.Alignment.LEADING)
             .addGroup(layout.createSequentialGroup()
                 .addComponent(jPanel1, javax.swing.GroupLayout.PREFERRED_SIZE, javax.swing.GroupLayout.DEFAULT_SIZE, javax.swing.GroupLayout.PREFERRED_SIZE)
-                .addGap(0, 3, Short.MAX_VALUE))
+                .addGap(0, 0, Short.MAX_VALUE))
         );
 
         pack();
@@ -351,6 +356,31 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
             JOptionPane.showMessageDialog(this, m, "Aviso", JOptionPane.WARNING_MESSAGE);
         }
     
+    private void cargarSolicitudes() {
+    modeloCola.setRowCount(0);
+
+    if (alumno == null) {
+        return;
+    }
+
+    Clase claseSeleccionada = (Clase) cmbClases.getSelectedItem();
+    JustificacionController controller = new JustificacionController();
+
+    List<Justificacion> solicitudes = (claseSeleccionada != null)
+            ? controller.listarPorAlumnoYClase(alumno.getId(), claseSeleccionada.getId())
+            : controller.listarPorAlumno(alumno.getId());
+
+    for (Justificacion s : solicitudes) {
+        modeloCola.addRow(new Object[]{
+            s.getFechaFalta(),
+            s.getClase(),
+            s.getMotivo(),
+            "Pendiente"
+        });
+    }
+    }
+
+        
     public static void main(String args[]) {
         java.awt.EventQueue.invokeLater(new Runnable() {
             @Override
@@ -376,7 +406,6 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
     private javax.swing.JLabel jLabel5;
-    private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JLabel jLabel8;
     private javax.swing.JPanel jPanel1;
@@ -384,6 +413,7 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
     private javax.swing.JPanel jPanel3;
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JScrollPane jScrollPane2;
+    private javax.swing.JLabel lblCorreo;
     private javax.swing.JTextArea taMotivo;
     private javax.swing.JTable tblSolicitudes;
     private javax.swing.JTextField tfFecha;
