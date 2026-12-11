@@ -16,6 +16,8 @@ import javax.swing.table.DefaultTableModel;
 import mx.pitalla.controldeasistencia.controllers.ClaseController;
 import mx.pitalla.controldeasistencia.controllers.JustificacionController;
 import mx.pitallacontroldeasistencia.entities.Alumno;
+import java.util.ArrayList;
+import java.util.List;
 
 
 public class JustificarFaltaJD extends javax.swing.JDialog {
@@ -38,23 +40,27 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
         initComponents();
         alumno = Sesion.get().getAlumno();
         modeloCola = (DefaultTableModel) tblSolicitudes.getModel();
-        modeloCola.setRowCount(0);               // quita las 4 filas vacías del diseñador
-        if (alumno != null) lblCorreo.setText(alumno.getCorreo());
+        modeloCola.setRowCount(0);
+        if (alumno != null) {
+            lblCorreo.setText(alumno.getCorreo());
+        }
         cargarComboClases();
-        refrescarCola();
+        cmbClases.addActionListener(e -> cargarSolicitudesBD());
+        cargarSolicitudesBD();
     }
 
     private void cargarComboClases() {
-        DefaultComboBoxModel<Clase> modeloCombo = new DefaultComboBoxModel<>();
-        List<Clase> lista = Sesion.get().getMisClases();
-        if (lista != null) {
-            for (Clase c : lista) {
-                modeloCombo.addElement(c);
+        DefaultComboBoxModel<Clase> m = new DefaultComboBoxModel<>();
+        List<Clase> misClases = Sesion.get().getMisClases();
+        if (misClases == null || misClases.isEmpty()) {
+            misClases = claseController.listar();
+        }
+        if (misClases != null) {
+            for (Clase c : misClases) {
+                m.addElement(c);
             }
         }
-        cmbClases.setModel(modeloCombo);
-        
-        
+        cmbClases.setModel(m);
     }
 
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
@@ -319,8 +325,14 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
                 while (!cola.isEmpty()) {
                     Justificacion j = cola.peek();
                     ResultadoJustificar r = controller.justificar(
-                            j.getClase().getId(), j.getAlumnoId(), j.getFechaFalta(), 
+                            j.getClase().getId(), j.getAlumnoId(), j.getFechaFalta(),
                             j.getMotivo());
+                    if (r == ResultadoJustificar.CREADA || r == ResultadoJustificar.ACTUALIZADA) {
+                        mx.pitalla.controldeasistencia.models.Db.ejecutar(
+                                "INSERT INTO justificaciones (alumno_id, clase_id, fecha_falta, motivo, estado) "
+                                + "VALUES (?, ?, ?, ?, 'Aprobada')",
+                                j.getAlumnoId(), j.getClase().getId(), j.getFechaFalta(), j.getMotivo());
+                    }
                     cola.poll();
                     resumen.append("• ").append(j.getClase().getNombre()).append(" (")
                             .append(j.getFechaFalta().format(FECHA)).append("): ")
@@ -330,8 +342,8 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
                 resumen.append("\nSe detuvo por un error: ").append(ex.getMessage())
                         .append("\nLas solicitudes restantes siguen en la cola.");
             }
-            refrescarCola();
-            JOptionPane.showMessageDialog(this, resumen.toString(), "Resultado", 
+            cargarSolicitudesBD();
+            JOptionPane.showMessageDialog(this, resumen.toString(), "Resultado",
                     JOptionPane.INFORMATION_MESSAGE);
         }
 
@@ -356,28 +368,36 @@ public class JustificarFaltaJD extends javax.swing.JDialog {
             JOptionPane.showMessageDialog(this, m, "Aviso", JOptionPane.WARNING_MESSAGE);
         }
     
-    private void cargarSolicitudes() {
-    modeloCola.setRowCount(0);
-
-    if (alumno == null) {
-        return;
-    }
-
-    Clase claseSeleccionada = (Clase) cmbClases.getSelectedItem();
-    JustificacionController controller = new JustificacionController();
-
-    List<Justificacion> solicitudes = (claseSeleccionada != null)
-            ? controller.listarPorAlumnoYClase(alumno.getId(), claseSeleccionada.getId())
-            : controller.listarPorAlumno(alumno.getId());
-
-    for (Justificacion s : solicitudes) {
-        modeloCola.addRow(new Object[]{
-            s.getFechaFalta(),
-            s.getClase(),
-            s.getMotivo(),
-            "Pendiente"
-        });
-    }
+    private void cargarSolicitudesBD() {
+        modeloCola.setRowCount(0);
+        if (alumno == null) {
+            return;
+        }
+        List<Clase> clases = new ArrayList<>();
+        Clase seleccionada = (Clase) cmbClases.getSelectedItem();
+        if (seleccionada != null) {
+            clases.add(seleccionada);
+        } else {
+            for (int i = 0; i < cmbClases.getItemCount(); i++) {
+                clases.add(cmbClases.getItemAt(i));
+            }
+        }
+        for (Clase c : clases) {
+            ArrayList<mx.pitallacontroldeasistencia.entities.Asistencia> lista =
+                    controller.historial(c.getId(), alumno.getId());
+            if (lista != null) {
+                for (mx.pitallacontroldeasistencia.entities.Asistencia a : lista) {
+                    if (mx.pitallacontroldeasistencia.entities.Asistencia.JUSTIFICADA.equals(a.getEstatus())) {
+                        modeloCola.addRow(new Object[]{
+                            c.getNombre(),
+                            a.getFecha().format(FECHA),
+                            a.getMotivoJustificacion() == null ? "" : a.getMotivoJustificacion(),
+                            a.getEstatus()
+                        });
+                    }
+                }
+            }
+        }
     }
 
         

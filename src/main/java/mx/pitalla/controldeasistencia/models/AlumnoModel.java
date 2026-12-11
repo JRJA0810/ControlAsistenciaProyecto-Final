@@ -38,7 +38,8 @@ public class AlumnoModel {
             int filas = runner.update(con, sql,
                     alumno.getCarrera().getId(), alumno.getItson_id(), alumno.getNombre(),
                     vacioANull(alumno.getFecha_nacimiento()), alumno.getTelefono(), alumno.getCorreo(),
-                    alumno.getSemestre(), alumno.getAdeudo(), alumno.isBecado());
+                    alumno.getSemestre(), alumno.getAdeudo(), alumno.isBecado(),
+                    alumno.getPassword());
             return filas > 0;
         } catch (SQLException e) {
             System.err.println("Error al insertar alumno: " + e.getMessage());
@@ -75,13 +76,24 @@ public class AlumnoModel {
     }
 
     public boolean actualizar(Alumno alumno) {
-        String sql = "UPDATE alumnos SET carrera_id = ?, itson_id = ?, nombre = ?, fecha_nacimiento = ?, "
-                + "telefono = ?, correo = ?, semestre = ?, adeudo = ?, becado = ? WHERE id = ?";
+        boolean cambiaPass = alumno.getPassword() != null && !alumno.getPassword().trim().isEmpty();
+        String sql = cambiaPass
+                ? "UPDATE alumnos SET carrera_id = ?, itson_id = ?, nombre = ?, fecha_nacimiento = ?, "
+                  + "telefono = ?, correo = ?, semestre = ?, adeudo = ?, becado = ?, password = SHA2(?,256) WHERE id = ?"
+                : "UPDATE alumnos SET carrera_id = ?, itson_id = ?, nombre = ?, fecha_nacimiento = ?, "
+                  + "telefono = ?, correo = ?, semestre = ?, adeudo = ?, becado = ? WHERE id = ?";
         try (Connection con = ConexionDB.getConnection()) {
-            int filas = runner.update(con, sql,
-                    alumno.getCarrera().getId(), alumno.getItson_id(), alumno.getNombre(),
-                    vacioANull(alumno.getFecha_nacimiento()), alumno.getTelefono(), alumno.getCorreo(),
-                    alumno.getSemestre(), alumno.getAdeudo(), alumno.isBecado(), alumno.getId());
+            int filas = cambiaPass
+                    ? runner.update(con, sql,
+                        alumno.getCarrera().getId(), alumno.getItson_id(), alumno.getNombre(),
+                        vacioANull(alumno.getFecha_nacimiento()), alumno.getTelefono(), alumno.getCorreo(),
+                        alumno.getSemestre(), alumno.getAdeudo(), alumno.isBecado(),
+                        alumno.getPassword(), alumno.getId())
+                    : runner.update(con, sql,
+                        alumno.getCarrera().getId(), alumno.getItson_id(), alumno.getNombre(),
+                        vacioANull(alumno.getFecha_nacimiento()), alumno.getTelefono(), alumno.getCorreo(),
+                        alumno.getSemestre(), alumno.getAdeudo(), alumno.isBecado(),
+                        alumno.getId());
             return filas > 0;
         } catch (SQLException e) {
             System.err.println("Error al actualizar alumno: " + e.getMessage());

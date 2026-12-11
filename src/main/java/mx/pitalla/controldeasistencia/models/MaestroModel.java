@@ -42,7 +42,8 @@ public class MaestroModel {
         try (Connection con = ConexionDB.getConnection()) {
             int filas = runner.update(con, sql,
                     maestro.getCarrera().getId(), maestro.getItson_id(), maestro.getNombre(),
-                    maestro.getCorreo(), maestro.getTelefono(), maestro.getRfc());
+                    maestro.getCorreo(), maestro.getTelefono(), maestro.getRfc(),
+                    maestro.getPassword());
             return filas > 0;
         } catch (SQLException e) {
             System.err.println("Error al insertar maestro: " + e.getMessage());
@@ -58,12 +59,22 @@ public class MaestroModel {
     }
 
     public boolean actualizar(Maestro maestro) {
-        String sql = "UPDATE maestros SET carrera_id = ?, itson_id = ?, nombre = ?, correo = ?, "
-                + "telefono = ?, rfc = ? WHERE id = ?";
+        boolean cambiaPass = maestro.getPassword() != null && !maestro.getPassword().trim().isEmpty();
+        String sql = cambiaPass
+                ? "UPDATE maestros SET carrera_id = ?, itson_id = ?, nombre = ?, correo = ?, "
+                  + "telefono = ?, rfc = ?, password = SHA2(?,256) WHERE id = ?"
+                : "UPDATE maestros SET carrera_id = ?, itson_id = ?, nombre = ?, correo = ?, "
+                  + "telefono = ?, rfc = ? WHERE id = ?";
         try (Connection con = ConexionDB.getConnection()) {
-            int filas = runner.update(con, sql,
-                    maestro.getCarrera().getId(), maestro.getItson_id(), maestro.getNombre(),
-                    maestro.getCorreo(), maestro.getTelefono(), maestro.getRfc(), maestro.getId());
+            int filas = cambiaPass
+                    ? runner.update(con, sql,
+                        maestro.getCarrera().getId(), maestro.getItson_id(), maestro.getNombre(),
+                        maestro.getCorreo(), maestro.getTelefono(), maestro.getRfc(),
+                        maestro.getPassword(), maestro.getId())
+                    : runner.update(con, sql,
+                        maestro.getCarrera().getId(), maestro.getItson_id(), maestro.getNombre(),
+                        maestro.getCorreo(), maestro.getTelefono(), maestro.getRfc(),
+                        maestro.getId());
             return filas > 0;
         } catch (SQLException e) {
             System.err.println("Error al actualizar maestro: " + e.getMessage());

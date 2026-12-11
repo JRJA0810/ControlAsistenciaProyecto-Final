@@ -57,33 +57,16 @@ public class HistorialJD extends javax.swing.JDialog {
 
     private void cargarComboClases() {
         DefaultComboBoxModel<Clase> m = new DefaultComboBoxModel<>();
-        for (Clase c : Sesion.get().getMisClases()) m.addElement(c);
-        cmbClases.setModel(m);
-
-        Clase seleccionada = (Clase) cmbClases.getSelectedItem();
-        if (seleccionada == null) {
-            lblResumen.setText("Resumen: 0 registros");
-            return;
-        }
-        // Cargar las clases del alumno (con respaldo si se entra sin sesión de alumno)
         List<Clase> misClases = Sesion.get().getMisClases();
-            if (misClases != null) {
-                for (Clase clase : misClases) {
-                    cmbClases.addItem(clase);
-         }
-            Object c = null;
-
-        // Seleccionar la clase recibida
-        if (c != null) {
-            cmbClases.setSelectedItem(c);
+        if (misClases == null || misClases.isEmpty()) {
+            misClases = new ClaseModel().listar();
         }
-
-        // Actualizar el historial cuando cambie la clase
-        cmbClases.addActionListener(evt -> cargar());
-
-        // Cargar el historial inicial
-        cargar();
-     }
+        if (misClases != null) {
+            for (Clase c : misClases) {
+                m.addElement(c);
+            }
+        }
+        cmbClases.setModel(m);
     }
 
         

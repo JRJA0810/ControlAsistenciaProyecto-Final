@@ -19,28 +19,43 @@ public class AlumnosJD extends javax.swing.JDialog {
         cargarCarreras();
         alumnosController = new AlumnoController();
         alumnosController.llenarTabla(tblAlumnos);
-        
+
         alumnoSeleccionado = null;
         jButton1.addActionListener(evt -> editarSeleccionado());
-    }
-        private void cargarCarreras() {
-            cmbCarrera.removeAllItems();
-            List<Carrera> carreras = new CarreraModel().listar();
-            if (carreras != null) {
-                for (Carrera c : carreras) {
-                    cmbCarrera.addItem(c);
+
+        tblAlumnos.addMouseListener(new java.awt.event.MouseAdapter() {
+            @Override
+            public void mouseClicked(java.awt.event.MouseEvent evt) {
+                int row = tblAlumnos.getSelectedRow();
+                if (row >= 0) {
+                    Object id = tblAlumnos.getValueAt(tblAlumnos.convertRowIndexToModel(row), 0);
+                    if (id instanceof Number) {
+                        alumnoSeleccionado = alumnosController.obtenerPorId(((Number) id).intValue());
+                    }
                 }
+            }
+        });
+    }
+
+    private void cargarCarreras() {
+        cmbCarrera.removeAllItems();
+        List<Carrera> carreras = new CarreraModel().listar();
+        if (carreras != null) {
+            for (Carrera c : carreras) {
+                cmbCarrera.addItem(c);
             }
         }
-        
-        private void seleccionarCarreraPorId(int id) {
-            for (int i = 0; i < cmbCarrera.getItemCount(); i++) {
-                Carrera c = cmbCarrera.getItemAt(i);
-                if (c != null && c.getId() == id) {
-                    cmbCarrera.setSelectedIndex(i);
-                    return;
-                }
+    }
+
+    private void seleccionarCarreraPorId(int id) {
+        for (int i = 0; i < cmbCarrera.getItemCount(); i++) {
+            Carrera c = cmbCarrera.getItemAt(i);
+            if (c != null && c.getId() == id) {
+                cmbCarrera.setSelectedIndex(i);
+                return;
             }
+        }
+    
              
         tblAlumnos.addMouseListener(new java.awt.event.MouseAdapter() {
             @Override public void mouseClicked(java.awt.event.MouseEvent evt) {
@@ -389,7 +404,9 @@ public class AlumnosJD extends javax.swing.JDialog {
         Carrera carrera = (Carrera) cmbCarrera.getSelectedItem();
         String password = new String(jpPassword.getPassword()).trim();
         
-        if (password.isEmpty()) {
+     
+        
+        if (alumnoSeleccionado == null && password.isEmpty()) {
             JOptionPane.showMessageDialog(this, "Ingresa una contraseña.");
             jpPassword.requestFocus();
             return;
@@ -445,12 +462,22 @@ public class AlumnosJD extends javax.swing.JDialog {
     }//GEN-LAST:event_tfAdeudoActionPerformed
 
     private void editarSeleccionado() {
-        if (alumnoSeleccionado == null) { JOptionPane.showMessageDialog(this, "Selecciona un alumno."); return; }
+        if (alumnoSeleccionado == null) {
+            JOptionPane.showMessageDialog(this, "Selecciona un alumno.");
+            return;
+        }
+        if (alumnoSeleccionado.getCarrera() != null) {
+            seleccionarCarreraPorId(alumnoSeleccionado.getCarrera().getId());
+        }
         tfItsonID.setText(alumnoSeleccionado.getItson_id());
-        tfNombre.setText(alumnoSeleccionado.getNombre()); tfFechaNacimiento.setText(alumnoSeleccionado.getFecha_nacimiento());
-        tfTelefono.setText(alumnoSeleccionado.getTelefono()); tfCorreo.setText(alumnoSeleccionado.getCorreo());
-        tfSemestre.setText(String.valueOf(alumnoSeleccionado.getSemestre())); tfAdeudo.setText(String.valueOf(alumnoSeleccionado.getAdeudo()));
-        cmbBecado.setSelectedItem(alumnoSeleccionado.isBecado() ? "Si" : "No"); jpPassword.getPassword();
+        tfNombre.setText(alumnoSeleccionado.getNombre());
+        tfFechaNacimiento.setText(alumnoSeleccionado.getFecha_nacimiento());
+        tfTelefono.setText(alumnoSeleccionado.getTelefono());
+        tfCorreo.setText(alumnoSeleccionado.getCorreo());
+        tfSemestre.setText(String.valueOf(alumnoSeleccionado.getSemestre()));
+        tfAdeudo.setText(String.valueOf(alumnoSeleccionado.getAdeudo()));
+        cmbBecado.setSelectedItem(alumnoSeleccionado.isBecado() ? "Si" : "No");
+        jpPassword.setText("");
     }
     
     private void limpiarAlumno() { 
@@ -509,4 +536,5 @@ public class AlumnosJD extends javax.swing.JDialog {
     private javax.swing.JTextField tfSemestre;
     private javax.swing.JTextField tfTelefono;
     // End of variables declaration//GEN-END:variables
+    
 }

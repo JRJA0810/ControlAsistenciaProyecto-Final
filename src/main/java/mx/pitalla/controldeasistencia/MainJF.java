@@ -28,6 +28,9 @@ public class MainJF extends javax.swing.JFrame {
     
 public MainJF() {
     initComponents();
+    if (Sesion.get().getAlumno() != null) {
+        lblNombre.setText(Sesion.get().getAlumno().getNombre());
+    }
     cargarClasesAlumno();
 
     // Inicializar el modelo de la tabla
@@ -91,11 +94,13 @@ public MainJF() {
     jMenuAlumnos.add(jMenuAdministrarAlumnos);
     jMenuBar.add(jMenuAlumnos);
 
+    
 
     // Cargar las clases en la tabla
     recargarTabla();
 }
 
+    
     @SuppressWarnings("unchecked")
     // <editor-fold defaultstate="collapsed" desc="Generated Code">//GEN-BEGIN:initComponents
     private void initComponents() {
@@ -110,7 +115,7 @@ public MainJF() {
         jLabel2 = new javax.swing.JLabel();
         jLabel3 = new javax.swing.JLabel();
         jButton4 = new javax.swing.JButton();
-        jLabel5 = new javax.swing.JLabel();
+        lblNombre = new javax.swing.JLabel();
         jLabel7 = new javax.swing.JLabel();
         jPanel4 = new javax.swing.JPanel();
         btnEnviarCorreo = new javax.swing.JButton();
@@ -176,10 +181,11 @@ public MainJF() {
         jButton4.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
         jButton4.setForeground(new java.awt.Color(255, 255, 255));
         jButton4.setText("Cerrar Sesión");
+        jButton4.addActionListener(this::jButton4ActionPerformed);
 
-        jLabel5.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
-        jLabel5.setForeground(new java.awt.Color(255, 255, 255));
-        jLabel5.setText("Carlos Francisco López Torres");
+        lblNombre.setFont(new java.awt.Font("Arial", 1, 12)); // NOI18N
+        lblNombre.setForeground(new java.awt.Color(255, 255, 255));
+        lblNombre.setText("Carlos Francisco López Torres");
 
         jLabel7.setIcon(new javax.swing.ImageIcon(getClass().getResource("/logos/logo-itson.png"))); // NOI18N
         jLabel7.setMaximumSize(new java.awt.Dimension(100, 38));
@@ -203,7 +209,7 @@ public MainJF() {
                         .addContainerGap()
                         .addComponent(jLabel3)
                         .addPreferredGap(javax.swing.LayoutStyle.ComponentPlacement.RELATED, javax.swing.GroupLayout.DEFAULT_SIZE, Short.MAX_VALUE)
-                        .addComponent(jLabel5)
+                        .addComponent(lblNombre)
                         .addGap(18, 18, 18)
                         .addComponent(jButton4)))
                 .addContainerGap())
@@ -224,7 +230,7 @@ public MainJF() {
                 .addGroup(jPanel2Layout.createParallelGroup(javax.swing.GroupLayout.Alignment.BASELINE)
                     .addComponent(jLabel3)
                     .addComponent(jButton4, javax.swing.GroupLayout.PREFERRED_SIZE, 17, javax.swing.GroupLayout.PREFERRED_SIZE)
-                    .addComponent(jLabel5))
+                    .addComponent(lblNombre))
                 .addGap(15, 15, 15))
         );
 
@@ -424,17 +430,8 @@ public MainJF() {
     }//GEN-LAST:event_MenuSalirActionPerformed
 
     private void MenuCerrarSesionActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_MenuCerrarSesionActionPerformed
-        int respuesta = JOptionPane.showConfirmDialog
-        (this, "¿Estás seguro que deseas cerrar tu sesión?", 
-                "Cerrando Sesión", YES_NO_OPTION);
-        
-        if (respuesta==0){
-            this.setVisible(false);
-            LoginJD ventaLogin = new LoginJD(this, true);
-            ventaLogin.setVisible(true);
-            
-            this.setVisible(true);
-        }
+        jButton4ActionPerformed(evt);
+    
     }//GEN-LAST:event_MenuCerrarSesionActionPerformed
 
     private void jMenuCarreraActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jMenuCarreraActionPerformed
@@ -488,6 +485,36 @@ public MainJF() {
     dialog.setLocationRelativeTo(this);
     dialog.setVisible(true);
     }//GEN-LAST:event_btnJustificarFaltaActionPerformed
+
+    private void jButton4ActionPerformed(java.awt.event.ActionEvent evt) {//GEN-FIRST:event_jButton4ActionPerformed
+    int confirmar = JOptionPane.showConfirmDialog(
+                this,
+                "¿Deseas cerrar sesión?",
+                "Cerrar Sesión",
+                JOptionPane.YES_NO_OPTION
+        );
+
+        if (confirmar == JOptionPane.YES_OPTION) {
+            Sesion.get().cerrar();
+            this.setVisible(false);
+
+            LoginJD login = new LoginJD(this, true);
+            login.setLocationRelativeTo(null);
+            login.setVisible(true);
+
+            if (login.isAutenticado()) {
+                if (login.getAlumnoAutenticado() != null) {
+                    lblNombre.setText(login.getAlumnoAutenticado().getNombre());
+                }
+                recargarTabla();
+                this.setVisible(true);
+            } else {
+                this.dispose();
+                System.exit(0);
+            }
+        }
+    
+    }//GEN-LAST:event_jButton4ActionPerformed
 
     private void cargarTabla() {
         modelo.setRowCount(0);
@@ -621,7 +648,6 @@ public MainJF() {
     private javax.swing.JLabel jLabel2;
     private javax.swing.JLabel jLabel3;
     private javax.swing.JLabel jLabel4;
-    private javax.swing.JLabel jLabel5;
     private javax.swing.JLabel jLabel6;
     private javax.swing.JLabel jLabel7;
     private javax.swing.JMenu jMenu1;
@@ -646,6 +672,7 @@ public MainJF() {
     private javax.swing.JScrollPane jScrollPane1;
     private javax.swing.JPopupMenu.Separator jSeparator1;
     private javax.swing.JPopupMenu.Separator jSeparator3;
+    private javax.swing.JLabel lblNombre;
     private javax.swing.JTable tblClases;
     // End of variables declaration//GEN-END:variables
 }

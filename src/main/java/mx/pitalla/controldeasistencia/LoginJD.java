@@ -194,21 +194,39 @@ public class LoginJD extends javax.swing.JDialog {
         // que tenía el proyecto original para permitir entrar al menú principal.
         Alumno alumno = new AlumnoModel().autenticar(id, password);
         boolean accesoDemo = id.equals(ID_DEMO) && password.equals(PASSWORD_DEMO);
+        if (alumno == null && accesoDemo) {
+            java.util.List<Alumno> lista = new AlumnoModel().listar();
+            if (lista != null && !lista.isEmpty()) {
+                for (Alumno a : lista) {
+                    if (id.equals(a.getItson_id())) {
+                        alumno = a;
+                        break;
+                    }
+                }
+                if (alumno == null) {
+                    alumno = lista.get(0);
+                }
+            }
+        }
+                
         if (alumno != null || accesoDemo) {
             this.autenticado = true;
             this.idUsuario = id;
-            this.alumnoAutenticado = alumno; // Puede ser null en modo demostración.
+            this.alumnoAutenticado = alumno;
+            if (alumno != null) {
+                mx.pitalla.controldeasistencia.controllers.Sesion.get().iniciar(alumno);
+            }
             setVisible(false);
             dispose();
-        }else {
-        this.autenticado = false;
-        JOptionPane.showMessageDialog(
-            this,
-            "ID o contraseña incorrectos.",
-            "Error de acceso",
-            JOptionPane.ERROR_MESSAGE
-        );
-        jpContraseña.setText("");
+        } else {
+            this.autenticado = false;
+            JOptionPane.showMessageDialog(
+                this,
+                "ID o contraseña incorrectos.",
+                "Error de acceso",
+                JOptionPane.ERROR_MESSAGE
+            );
+            jpContraseña.setText("");
         }
     }
     

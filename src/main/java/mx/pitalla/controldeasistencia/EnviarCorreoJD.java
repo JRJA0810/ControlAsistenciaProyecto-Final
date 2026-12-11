@@ -18,6 +18,9 @@ public class EnviarCorreoJD extends javax.swing.JDialog {
     public EnviarCorreoJD(java.awt.Frame parent, boolean modal) {
         super(parent, modal);
         initComponents();
+        if (mx.pitalla.controldeasistencia.controllers.Sesion.get().getAlumno() != null) {
+    jLabel6.setText(mx.pitalla.controldeasistencia.controllers.Sesion.get().getAlumno().getCorreo());
+}
     }
 
     /**
